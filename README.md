@@ -33,6 +33,14 @@ con magnitud, lugar, coordenadas, fecha, distancia, zona y enlace.
 
 ## Instalación
 
+### Marketplace / HACS
+
+Añade este repositorio como repositorio personalizado
+(`https://github.com/Eloypripan/ign-terremotos`, categoría Integration),
+instala «IGN Terremotos» y reinicia Home Assistant.
+
+### Manual
+
 1. Copia `custom_components/ign_terremotos` dentro de la carpeta
    `custom_components` de tu configuración de Home Assistant.
 2. Reinicia Home Assistant.
