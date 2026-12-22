@@ -9,6 +9,6 @@ CONF_SCAN_SECONDS = "scan_seconds"
 
 DEFAULT_ZONE_ENTITY = "zone.zona_de_aviso_de_terremotos"
 DEFAULT_MIN_MAGNITUDE = 2.0
-DEFAULT_SCAN_SECONDS = 120
+DEFAULT_SCAN_SECONDS = 60
 
 EVENT_NEW_EARTHQUAKE = "ign_terremotos_nuevo_evento"
