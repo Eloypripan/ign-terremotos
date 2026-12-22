@@ -1,0 +1,48 @@
+# IGN Terremotos (integración propia)
+
+Integración personalizada de Home Assistant que consulta el GeoRSS de
+sismología del Instituto Geográfico Nacional
+(`https://www.ign.es/ign/RssTools/sismologia.xml`) y crea entidades
+calculadas respecto a una zona de Home Assistant.
+
+## Entidades
+
+- `sensor.ign_terremotos_ultimo_terremoto`: magnitud del último evento,
+  con lugar, coordenadas, fecha, distancia a la zona y enlace en atributos.
+- `sensor.ign_terremotos_ultimo_terremoto_en_zona`: magnitud del último
+  evento dentro de la zona.
+- `sensor.ign_terremotos_distancia_del_ultimo_terremoto`: distancia en km
+  al centro de la zona.
+- `sensor.ign_terremotos_eventos_en_zona`: número de eventos del feed
+  dentro de la zona, con la lista en atributos.
+- `sensor.ign_terremotos_fecha_del_ultimo_terremoto`: fecha del último evento.
+- `binary_sensor.ign_terremotos_terremoto_en_zona`: encendido si hay
+  eventos dentro de la zona.
+
+Los nombres exactos pueden variar según el idioma y el registro de
+entidades de cada instalación.
+
+## Evento
+
+Cuando aparece un evento nuevo dentro de la zona (no en la primera
+consulta tras arrancar), se dispara en el bus de eventos:
+
+`ign_terremotos_nuevo_evento`
+
+con magnitud, lugar, coordenadas, fecha, distancia, zona y enlace.
+
+## Instalación
+
+1. Copia `custom_components/ign_terremotos` dentro de la carpeta
+   `custom_components` de tu configuración de Home Assistant.
+2. Reinicia Home Assistant.
+3. Ajustes → Dispositivos y servicios → Añadir integración →
+   «IGN Terremotos».
+4. Elige la zona, la magnitud mínima y el intervalo de consulta.
+
+La zona se lee en cada actualización: si cambias su centro o radio en el
+mapa, las entidades lo siguen sin reconfigurar.
+
+Nota: el feed del IGN publica los terremotos de los últimos diez días y
+suele incluir solo eventos de cierta magnitud; la magnitud mínima de la
+integración filtra sobre lo que el feed ya publica.

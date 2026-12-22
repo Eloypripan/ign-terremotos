@@ -1,0 +1,13 @@
+{
+  "codeowners": [
+    "@Eloypripan"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Eloypripan/ign-terremotos",
+  "domain": "ign_terremotos",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Eloypripan/ign-terremotos/issues",
+  "name": "IGN Terremotos",
+  "requirements": [],
+  "version": "0.1.0"
+}
