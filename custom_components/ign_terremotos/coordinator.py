@@ -15,7 +15,6 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import Earthquake, async_fetch_events, distance_km
 from .const import (
     CONF_MIN_MAGNITUDE,
-    CONF_SCAN_MINUTES,
     CONF_SCAN_SECONDS,
     CONF_ZONE_ENTITY,
     DEFAULT_MIN_MAGNITUDE,
@@ -49,16 +48,14 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
         self.entry = entry
         self._seen_ids: set[str] = set()
         self._first_update = True
-        minutes = entry.options.get(
-            CONF_SCAN_MINUTES,
-    CONF_SCAN_SECONDS, entry.data.get(CONF_SCAN_MINUTES,
-    CONF_SCAN_SECONDS, DEFAULT_SCAN_MINUTES)
+        seconds = entry.options.get(
+            CONF_SCAN_SECONDS, entry.data.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS)
         )
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(minutes=max(1, int(minutes))),
+            update_interval=timedelta(seconds=max(30, int(seconds))),
         )
 
     @property
