@@ -10,9 +10,10 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_MIN_MAGNITUDE,
     CONF_SCAN_MINUTES,
+    CONF_SCAN_SECONDS,
     CONF_ZONE_ENTITY,
     DEFAULT_MIN_MAGNITUDE,
-    DEFAULT_SCAN_MINUTES,
+    DEFAULT_SCAN_SECONDS,
     DEFAULT_ZONE_ENTITY,
     DOMAIN,
 )
@@ -37,7 +38,9 @@ def _schema(defaults: dict) -> vol.Schema:
             ),
             vol.Required(
                 CONF_SCAN_MINUTES,
-                default=defaults.get(CONF_SCAN_MINUTES, DEFAULT_SCAN_MINUTES),
+    CONF_SCAN_SECONDS,
+                default=defaults.get(CONF_SCAN_MINUTES,
+    CONF_SCAN_SECONDS, DEFAULT_SCAN_MINUTES),
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(
                     min=1, max=60, step=1, mode=selector.NumberSelectorMode.BOX

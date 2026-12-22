@@ -16,9 +16,10 @@ from .api import Earthquake, async_fetch_events, distance_km
 from .const import (
     CONF_MIN_MAGNITUDE,
     CONF_SCAN_MINUTES,
+    CONF_SCAN_SECONDS,
     CONF_ZONE_ENTITY,
     DEFAULT_MIN_MAGNITUDE,
-    DEFAULT_SCAN_MINUTES,
+    DEFAULT_SCAN_SECONDS,
     DEFAULT_ZONE_ENTITY,
     DOMAIN,
     EVENT_NEW_EARTHQUAKE,
@@ -49,7 +50,9 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
         self._seen_ids: set[str] = set()
         self._first_update = True
         minutes = entry.options.get(
-            CONF_SCAN_MINUTES, entry.data.get(CONF_SCAN_MINUTES, DEFAULT_SCAN_MINUTES)
+            CONF_SCAN_MINUTES,
+    CONF_SCAN_SECONDS, entry.data.get(CONF_SCAN_MINUTES,
+    CONF_SCAN_SECONDS, DEFAULT_SCAN_MINUTES)
         )
         super().__init__(
             hass,
