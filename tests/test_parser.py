@@ -11,6 +11,9 @@ package.__path__ = []
 sys.modules["ign_terremotos"] = package
 const = types.ModuleType("ign_terremotos.const")
 const.FEED_URL = "https://example.invalid/feed.xml"
+const.EMSC_URL = "https://example.invalid/emsc"
+const.USGS_URL = "https://example.invalid/usgs"
+const.QUERY_WINDOW_SECONDS = 864000
 sys.modules["ign_terremotos.const"] = const
 
 path = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos/api.py"
@@ -37,7 +40,7 @@ SAMPLE = """<?xml version="1.0" encoding="UTF-8"?>
 
 events = api.parse_feed(SAMPLE)
 assert len(events) == 2, events
-assert events[0].event_id == "es2026yzzyw"
+assert events[0].event_id == "ign:es2026yzzyw"
 assert events[0].magnitude == 4.7
 assert events[0].place == "S CACÍN.GR"
 assert abs(events[0].latitude - 37.0122) < 1e-9

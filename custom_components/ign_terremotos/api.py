@@ -1,16 +1,16 @@
-"""Cliente y parser del GeoRSS de sismología del IGN."""
+"""Clientes y parsers multi-fuente: IGN (GeoRSS), EMSC y USGS (FDSN GeoJSON)."""
 
 from __future__ import annotations
 
 import math
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from xml.etree import ElementTree
 
 import aiohttp
 
-from .const import FEED_URL
+from .const import EMSC_URL, FEED_URL, QUERY_WINDOW_SECONDS, USGS_URL
 
 _DESCRIPTION_RE = re.compile(
     r"magnitud\s+(?P<magnitude>[\d.,]+)\s+en\s+(?P<place>.+?)\s+en la fecha\s+"
@@ -32,6 +32,8 @@ class Earthquake:
     occurred_at: datetime
     url: str | None = None
     title: str | None = None
+    source: str = "ign"
+    depth_km: float | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -44,6 +46,8 @@ class Earthquake:
             "longitud": self.longitude,
             "occurred_at": self.occurred_at.isoformat(),
             "url": self.url,
+            "source": self.source,
+            "depth_km": self.depth_km,
         }
 
 
@@ -101,7 +105,8 @@ def parse_feed(xml_text: str) -> list[Earthquake]:
             latitude, longitude = float(coords.group(1)), float(coords.group(2))
 
         id_match = _EVENT_ID_RE.search(link or guid or "")
-        event_id = id_match.group(1) if id_match else (guid or f"{occurred.isoformat()}-{latitude}-{longitude}")
+        raw_id = id_match.group(1) if id_match else (guid or f"{occurred.isoformat()}-{latitude}-{longitude}")
+        event_id = f"ign:{raw_id}"
 
         events.append(
             Earthquake(
@@ -137,3 +142,147 @@ async def async_fetch_events(session: aiohttp.ClientSession) -> list[Earthquake]
         response.raise_for_status()
         text = await response.text()
     return parse_feed(text)
+
+
+# --- EMSC SeismicPortal y USGS: FDSN GeoJSON -----------------------------
+
+def _parse_time(value) -> datetime | None:
+    """ISO-8601 (EMSC) o epoch en ms (USGS) a datetime UTC."""
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value / 1000, tz=timezone.utc)
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+        except ValueError:
+            return None
+    return None
+
+
+def parse_geojson(data: dict, source: str) -> list[Earthquake]:
+    """Normaliza un FeatureCollection FDSN (EMSC o USGS) a Earthquake."""
+    events: list[Earthquake] = []
+    for feature in (data or {}).get("features") or []:
+        props = feature.get("properties") or {}
+        coords = (feature.get("geometry") or {}).get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        magnitude = props.get("mag")
+        occurred = _parse_time(props.get("time"))
+        if magnitude is None or occurred is None:
+            continue
+        try:
+            longitude, latitude = float(coords[0]), float(coords[1])
+            magnitude = float(magnitude)
+        except (TypeError, ValueError):
+            continue
+        depth = None
+        if len(coords) >= 3 and coords[2] is not None:
+            # EMSC da profundidad negativa en geometry y positiva en
+            # properties.depth; USGS positiva en geometry.
+            depth = abs(float(coords[2]))
+        if props.get("depth") is not None:
+            depth = abs(float(props["depth"]))
+        place = (
+            props.get("flynn_region") or props.get("place") or props.get("title") or ""
+        ).strip() or "zona desconocida"
+        raw_id = feature.get("id") or props.get("unid") or props.get("code") or (
+            f"{occurred.isoformat()}-{latitude}-{longitude}"
+        )
+        url = props.get("url")
+        if source == "emsc" and not url:
+            url = f"https://www.seismicportal.eu/eventdetails.html?unid={raw_id}"
+        events.append(
+            Earthquake(
+                event_id=f"{source}:{raw_id}",
+                magnitude=magnitude,
+                place=place,
+                latitude=latitude,
+                longitude=longitude,
+                occurred_at=occurred,
+                url=url,
+                title=props.get("title"),
+                source=source,
+                depth_km=depth,
+            )
+        )
+    events.sort(key=lambda event: event.occurred_at, reverse=True)
+    return events
+
+
+# --- Deduplicación entre fuentes ------------------------------------------
+# Mismo terremoto visto por varias fuentes: hora parecida, sitio parecido
+# y magnitud parecida. Las réplicas reales difieren en hora o sitio y
+# pasan como eventos distintos (sin pausa entre avisos).
+DEDUP_MAX_SECONDS = 120
+DEDUP_MAX_DISTANCE_KM = 50
+DEDUP_MAX_MAGNITUDE_DIFF = 0.6
+
+
+def same_event(a: Earthquake, b: Earthquake) -> bool:
+    """True si a y b parecen el mismo terremoto de fuentes distintas."""
+    if a.event_id == b.event_id:
+        return True
+    if abs((a.occurred_at - b.occurred_at).total_seconds()) > DEDUP_MAX_SECONDS:
+        return False
+    if abs(a.magnitude - b.magnitude) > DEDUP_MAX_MAGNITUDE_DIFF:
+        return False
+    return (
+        distance_km(a.latitude, a.longitude, b.latitude, b.longitude)
+        <= DEDUP_MAX_DISTANCE_KM
+    )
+
+
+def dedupe_events(events: list[Earthquake]) -> list[Earthquake]:
+    """Quita duplicados entre fuentes conservando la primera llegada.
+
+    El orden de entrada manda: quien llama pone primero la fuente que
+    quiere conservar (la más rápida). Resultado ordenado por fecha desc.
+    """
+    kept: list[Earthquake] = []
+    for event in events:
+        if not any(same_event(event, other) for other in kept):
+            kept.append(event)
+    kept.sort(key=lambda event: event.occurred_at, reverse=True)
+    return kept
+
+
+async def _async_fetch_json(session, url, params) -> dict:
+    timeout = aiohttp.ClientTimeout(total=30)
+    async with session.get(url, params=params, timeout=timeout) as response:
+        response.raise_for_status()
+        return await response.json(content_type=None)
+
+
+def _window_start(now: datetime | None = None) -> datetime:
+    return (now or datetime.now(timezone.utc)) - timedelta(seconds=QUERY_WINDOW_SECONDS)
+
+
+async def async_fetch_emsc(session, latitude, longitude, radius_km, min_magnitude):
+    """EMSC SeismicPortal: FDSN, radio en grados (maxradius)."""
+    params = {
+        "format": "json",
+        "start": _window_start().strftime("%Y-%m-%dT%H:%M:%S"),
+        "minmag": min_magnitude,
+        "lat": latitude,
+        "lon": longitude,
+        # 1 grado ≈ 111 km; un poco de margen, el filtro fino es local.
+        "maxradius": max(0.1, radius_km / 111.0),
+        "limit": 200,
+        "orderby": "time",
+    }
+    return parse_geojson(await _async_fetch_json(session, EMSC_URL, params), "emsc")
+
+
+async def async_fetch_usgs(session, latitude, longitude, radius_km, min_magnitude):
+    """USGS: FDSN GeoJSON, radio en km (maxradiuskm)."""
+    params = {
+        "format": "geojson",
+        "starttime": _window_start().strftime("%Y-%m-%dT%H:%M:%S"),
+        "minmagnitude": min_magnitude,
+        "latitude": latitude,
+        "longitude": longitude,
+        "maxradiuskm": radius_km,
+        "limit": 200,
+        "orderby": "time",
+    }
+    return parse_geojson(await _async_fetch_json(session, USGS_URL, params), "usgs")

@@ -6,10 +6,33 @@
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ign_terremotos)
 
-Integración personalizada de Home Assistant que consulta el GeoRSS de
-sismología del Instituto Geográfico Nacional
-(`https://www.ign.es/ign/RssTools/sismologia.xml`) y crea entidades
-calculadas respecto a una zona de Home Assistant.
+Integración personalizada de Home Assistant que consulta varias fuentes
+de terremotos en tiempo real y crea entidades calculadas respecto a una
+zona de Home Assistant.
+
+## Fuentes
+
+Elegibles en **Configurar** (por defecto las tres activas):
+
+- **IGN**: GeoRSS de sismología del Instituto Geográfico Nacional
+  (`https://www.ign.es/ign/RssTools/sismologia.xml`).
+- **EMSC SeismicPortal**: FDSN GeoJSON
+  (`https://www.seismicportal.eu/fdsnws/event/1/query`), suele publicar
+  en minutos.
+- **USGS**: FDSN GeoJSON
+  (`https://earthquake.usgs.gov/fdsnws/event/1/query`).
+
+EMSC y USGS se consultan alrededor del centro de la zona (radio de la
+zona o 300 km, el mayor), con la magnitud mínima configurada y ventana
+de los últimos diez días. Si una fuente falla, las demás siguen.
+
+El mismo terremoto publicado por varias fuentes se deduplica (hora a
+120 segundos o menos, distancia a 50 km o menos y magnitud con
+diferencia de 0,6 o menos): sensores, mapa y avisos lo ven una sola
+vez, conservando la primera llegada (EMSC/USGS antes que IGN). Las
+réplicas son eventos distintos y avisan igual, sin pausa entre avisos.
+Cada evento lleva su fuente en el atributo `source` (`ign`, `emsc` o
+`usgs`) y profundidad `depth_km` cuando la fuente la da.
 
 ## Entidades
 
@@ -19,7 +42,7 @@ calculadas respecto a una zona de Home Assistant.
   evento dentro de la zona.
 - `sensor.ign_terremotos_distancia_del_ultimo_terremoto`: distancia en km
   al centro de la zona.
-- `sensor.ign_terremotos_eventos_en_zona`: número de eventos del feed
+- `sensor.ign_terremotos_eventos_en_zona`: número de eventos
   dentro de la zona, con la lista en atributos.
 - `sensor.ign_terremotos_fecha_del_ultimo_terremoto`: fecha del último evento.
 - `binary_sensor.ign_terremotos_terremoto_en_zona`: encendido si hay
@@ -51,7 +74,8 @@ consulta tras arrancar), se dispara en el bus de eventos:
 
 `ign_terremotos_nuevo_evento`
 
-con magnitud, lugar, coordenadas, fecha, distancia, zona y enlace.
+con magnitud, lugar, coordenadas, fecha, distancia, zona, fuente
+(`source`) y enlace.
 
 ## Instalación
 

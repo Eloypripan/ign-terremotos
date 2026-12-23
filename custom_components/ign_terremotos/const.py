@@ -2,6 +2,20 @@
 
 DOMAIN = "ign_terremotos"
 FEED_URL = "https://www.ign.es/ign/RssTools/sismologia.xml"
+EMSC_URL = "https://www.seismicportal.eu/fdsnws/event/1/query"
+USGS_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
+
+# Fuentes en tiempo real, elegibles; por defecto las tres.
+SOURCE_IGN = "ign"
+SOURCE_EMSC = "emsc"
+SOURCE_USGS = "usgs"
+ALL_SOURCES = [SOURCE_IGN, SOURCE_EMSC, SOURCE_USGS]
+CONF_SOURCES = "sources"
+DEFAULT_SOURCES = list(ALL_SOURCES)
+# EMSC/USGS se consultan alrededor de la zona (mínimo este radio, en km,
+# para que el mapa tenga contexto) y en esta ventana reciente (segundos).
+QUERY_MIN_RADIUS_KM = 300
+QUERY_WINDOW_SECONDS = 10 * 24 * 3600
 
 CONF_ZONE_ENTITY = "zone_entity"
 CONF_MIN_MAGNITUDE = "min_magnitude"

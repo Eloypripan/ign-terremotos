@@ -9,6 +9,7 @@
         "description": "Terremotos del IGN con entidades y cálculo respecto a una zona.",
         "data": {
           "zone_entity": "Zona de aviso",
+          "sources": "Fuentes (tiempo real)",
           "min_magnitude": "Magnitud mínima",
           "scan_seconds": "Intervalo de consulta (segundos)"
         }
@@ -22,6 +23,7 @@
         "description": "Sin pausa entre avisos: cada réplica avisa. Sin destinos ni luces, no se avisa a nadie. El TTS solo tiene sentido en móviles (app companion) o grupos formados solo por móviles. El silencio viene desactivado y se ignora por encima del umbral de magnitud.",
         "data": {
           "zone_entity": "Zona de aviso",
+          "sources": "Fuentes (tiempo real)",
           "min_magnitude": "Magnitud mínima",
           "scan_seconds": "Intervalo de consulta (segundos)",
           "notify_targets": "Notificar a (dispositivos o grupos notify)",

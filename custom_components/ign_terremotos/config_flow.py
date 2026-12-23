@@ -19,6 +19,8 @@ from .const import (
     CONF_QUIET_END,
     CONF_QUIET_START,
     CONF_SCAN_SECONDS,
+    CONF_SOURCES,
+    DEFAULT_SOURCES,
     CONF_TTS_REPETITIONS,
     CONF_TTS_TARGETS,
     CONF_ZONE_ENTITY,
@@ -54,7 +56,25 @@ def _base_schema(defaults: dict) -> dict:
             default=defaults.get(CONF_MIN_MAGNITUDE, DEFAULT_MIN_MAGNITUDE),
         ): _number(0, 10, 0.1),
         vol.Required(
+            CONF_SOURCES,
+            default=defaults.get(CONF_SOURCES, DEFAULT_SOURCES),
+        ): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[
+                    selector.SelectOptionDict(value="ign", label="IGN (España)"),
+                    selector.SelectOptionDict(
+                        value="emsc", label="EMSC SeismicPortal (tiempo real)"
+                    ),
+                    selector.SelectOptionDict(value="usgs", label="USGS (tiempo real)"),
+                ],
+                multiple=True,
+                mode=selector.SelectSelectorMode.LIST,
+            )
+        ),
+        vol.Required(
             CONF_SCAN_SECONDS,
+    CONF_SOURCES,
+    DEFAULT_SOURCES,
             default=defaults.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS),
         ): _number(30, 3600, 1),
     }

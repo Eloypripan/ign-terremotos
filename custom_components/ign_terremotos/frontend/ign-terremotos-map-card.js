@@ -114,7 +114,7 @@ class IgnTerremotosMapCard extends HTMLElement {
         radius, color, weight: 2, fillColor: color, fillOpacity: 0.45,
       })
         .bindPopup(
-          `<b>M ${m.toFixed(1)}</b><br>${e.place || ""}<br>${e.occurred_at || ""}` +
+          `<b>M ${m.toFixed(1)}</b><br>${e.place || ""}<br>${e.occurred_at || ""}${e.source ? `<br>Fuente: ${e.source.toUpperCase()}` : ""}` +
             (e.url ? `<br><a href="${e.url}" target="_blank" rel="noopener">Ficha IGN</a>` : "")
         )
         .addTo(this._layer);
