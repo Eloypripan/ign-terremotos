@@ -132,9 +132,41 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
   «Zona de aviso de terremotos», pasiva, centrada en la ubicación de
   Home Assistant y con radio de 80 km. Después puedes moverla o
   cambiar su radio desde la interfaz.
-- Notificar: crea una automatización con disparador de evento
-  `ign_terremotos_nuevo_evento` (solo salta con eventos nuevos dentro
-  de la zona, no en la primera consulta) y acción de notificación, por
-  ejemplo `notify.notify` con magnitud y lugar del evento. Si la misma
-  zona la usa otra automatización de avisos, agrandar el radio amplía
-  también esos avisos.
+- Si la misma zona la usa otra automatización de avisos, agrandar el
+  radio amplía también esos avisos.
+
+## Avisos integrados: notificaciones, TTS y luces
+
+Opcional y desactivado por defecto: sin destinos ni luces elegidos no
+se avisa a nadie. Se configura en **Configurar**, junto a la zona:
+
+- **Notificar a**: dispositivos o grupos `notify.*` (p. ej. un grupo
+  `notify.todos` vale como un destino más). Reciben título
+  «⚠️ Terremoto detectado» y mensaje «Magnitud X en región.
+  Distancia: Y km».
+- **Con TTS además**: subconjunto de los anteriores que, además de la
+  notificación, lo oyen hablado: «Atención. Terremoto de magnitud X en
+  región.» (payload TTS de la app companion,
+  `media_stream: alarm_stream`). Solo tiene sentido en móviles o en
+  grupos formados solo por móviles. Repeticiones configurables
+  (2 por defecto, con 5 segundos entre ellas).
+- **Magnitud mínima para avisar**: independiente de la de las
+  entidades (2,0 por defecto).
+- **Luces de aviso**: parpadean en segundos configurables (10 por
+  defecto) con el color por magnitud del mapa (amarillo ≤2, naranja
+  claro 2–3, naranja oscuro 3–4, rojo >4) y al terminar restauran su
+  estado anterior.
+- **Notificación persistente** en Home Assistant, opcional, con el
+  mismo título y mensaje.
+- **Sin pausa entre avisos**: cada evento nuevo dentro de la zona
+  avisa, réplicas incluidas. No avisa en la primera consulta tras
+  arrancar ni repite eventos ya vistos.
+- **Horario de silencio**: opcional y desactivado por defecto. Si se
+  activa, entre las horas elegidas no se avisa… salvo que la magnitud
+  supere el umbral configurable (5,1 por defecto), que siempre avisa.
+- Botón **Probar aviso** en el dispositivo de la integración: envía un
+  aviso de prueba (magnitud 4,6) a los destinos y luces configurados,
+  saltándose magnitud mínima y silencio.
+
+El evento `ign_terremotos_nuevo_evento` sigue disparándose igual, por
+si prefieres tu propia automatización.

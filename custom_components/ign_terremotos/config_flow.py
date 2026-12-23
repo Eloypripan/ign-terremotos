@@ -4,47 +4,130 @@ from __future__ import annotations
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_ALERT_MIN_MAGNITUDE,
+    CONF_LIGHT_SECONDS,
+    CONF_LIGHTS,
     CONF_MIN_MAGNITUDE,
+    CONF_NOTIFY_TARGETS,
+    CONF_PERSISTENT_NOTIFICATION,
+    CONF_QUIET_BYPASS_MAGNITUDE,
+    CONF_QUIET_ENABLED,
+    CONF_QUIET_END,
+    CONF_QUIET_START,
     CONF_SCAN_SECONDS,
+    CONF_TTS_REPETITIONS,
+    CONF_TTS_TARGETS,
     CONF_ZONE_ENTITY,
+    DEFAULT_ALERT_MIN_MAGNITUDE,
+    DEFAULT_LIGHT_SECONDS,
     DEFAULT_MIN_MAGNITUDE,
+    DEFAULT_QUIET_BYPASS_MAGNITUDE,
+    DEFAULT_QUIET_END,
+    DEFAULT_QUIET_START,
     DEFAULT_SCAN_SECONDS,
+    DEFAULT_TTS_REPETITIONS,
     DEFAULT_ZONE_ENTITY,
     DOMAIN,
 )
 
 
-def _schema(defaults: dict) -> vol.Schema:
-    return vol.Schema(
+def _number(minimum, maximum, step):
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=minimum, max=maximum, step=step, mode=selector.NumberSelectorMode.BOX
+        )
+    )
+
+
+def _base_schema(defaults: dict) -> dict:
+    return {
+        vol.Required(
+            CONF_ZONE_ENTITY,
+            default=defaults.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY),
+        ): selector.EntitySelector(selector.EntitySelectorConfig(domain="zone")),
+        vol.Required(
+            CONF_MIN_MAGNITUDE,
+            default=defaults.get(CONF_MIN_MAGNITUDE, DEFAULT_MIN_MAGNITUDE),
+        ): _number(0, 10, 0.1),
+        vol.Required(
+            CONF_SCAN_SECONDS,
+            default=defaults.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS),
+        ): _number(30, 3600, 1),
+    }
+
+
+def _notify_selector(hass: HomeAssistant | None):
+    """Servicios notify.* existentes (dispositivos y grupos), multiselección."""
+    options = []
+    if hass is not None:
+        options = sorted(hass.services.async_services().get("notify", {}))
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=options,
+            multiple=True,
+            custom_value=True,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+def _options_schema(hass: HomeAssistant | None, defaults: dict) -> vol.Schema:
+    schema = _base_schema(defaults)
+    schema.update(
         {
+            # Avisos: sin destinos ni luces, desactivado.
+            vol.Optional(
+                CONF_NOTIFY_TARGETS, default=defaults.get(CONF_NOTIFY_TARGETS, [])
+            ): _notify_selector(hass),
+            vol.Optional(
+                CONF_TTS_TARGETS, default=defaults.get(CONF_TTS_TARGETS, [])
+            ): _notify_selector(hass),
             vol.Required(
-                CONF_ZONE_ENTITY,
-                default=defaults.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY),
+                CONF_TTS_REPETITIONS,
+                default=defaults.get(CONF_TTS_REPETITIONS, DEFAULT_TTS_REPETITIONS),
+            ): _number(1, 5, 1),
+            vol.Required(
+                CONF_ALERT_MIN_MAGNITUDE,
+                default=defaults.get(
+                    CONF_ALERT_MIN_MAGNITUDE, DEFAULT_ALERT_MIN_MAGNITUDE
+                ),
+            ): _number(0, 10, 0.1),
+            vol.Required(
+                CONF_PERSISTENT_NOTIFICATION,
+                default=defaults.get(CONF_PERSISTENT_NOTIFICATION, False),
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_LIGHTS, default=defaults.get(CONF_LIGHTS, [])
             ): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="zone")
+                selector.EntitySelectorConfig(domain="light", multiple=True)
             ),
             vol.Required(
-                CONF_MIN_MAGNITUDE,
-                default=defaults.get(CONF_MIN_MAGNITUDE, DEFAULT_MIN_MAGNITUDE),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0, max=10, step=0.1, mode=selector.NumberSelectorMode.BOX
-                )
-            ),
+                CONF_LIGHT_SECONDS,
+                default=defaults.get(CONF_LIGHT_SECONDS, DEFAULT_LIGHT_SECONDS),
+            ): _number(1, 120, 1),
+            # Silencio opcional, desactivado por defecto.
             vol.Required(
-                CONF_SCAN_SECONDS,
-                default=defaults.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=30, max=3600, step=1, mode=selector.NumberSelectorMode.BOX
-                )
-            ),
+                CONF_QUIET_ENABLED, default=defaults.get(CONF_QUIET_ENABLED, False)
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_QUIET_START, default=defaults.get(CONF_QUIET_START, DEFAULT_QUIET_START)
+            ): selector.TimeSelector(),
+            vol.Required(
+                CONF_QUIET_END, default=defaults.get(CONF_QUIET_END, DEFAULT_QUIET_END)
+            ): selector.TimeSelector(),
+            vol.Required(
+                CONF_QUIET_BYPASS_MAGNITUDE,
+                default=defaults.get(
+                    CONF_QUIET_BYPASS_MAGNITUDE, DEFAULT_QUIET_BYPASS_MAGNITUDE
+                ),
+            ): _number(0, 10, 0.1),
         }
     )
+    return vol.Schema(schema)
 
 
 class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -57,7 +140,9 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="already_configured")
         if user_input is not None:
             return self.async_create_entry(title="IGN Terremotos", data=user_input)
-        return self.async_show_form(step_id="user", data_schema=_schema({}))
+        return self.async_show_form(
+            step_id="user", data_schema=vol.Schema(_base_schema({}))
+        )
 
     @staticmethod
     @callback
@@ -66,10 +151,12 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class IgnTerremotosOptionsFlow(config_entries.OptionsFlow):
-    """Opciones: zona, magnitud mínima e intervalo."""
+    """Opciones: zona, magnitud, intervalo y avisos (notify/TTS/luces)."""
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
         defaults = {**self.config_entry.data, **self.config_entry.options}
-        return self.async_show_form(step_id="init", data_schema=_schema(defaults))
+        return self.async_show_form(
+            step_id="init", data_schema=_options_schema(self.hass, defaults)
+        )

@@ -5,13 +5,37 @@
     },
     "step": {
       "user": {
-        "data": {
-          "min_magnitude": "Magnitud mínima",
-          "zone_entity": "Zona de aviso",
-          "scan_seconds": "Intervalo de consulta (segundos)"
-        },
+        "title": "IGN Terremotos",
         "description": "Terremotos del IGN con entidades y cálculo respecto a una zona.",
-        "title": "IGN Terremotos"
+        "data": {
+          "zone_entity": "Zona de aviso",
+          "min_magnitude": "Magnitud mínima",
+          "scan_seconds": "Intervalo de consulta (segundos)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "IGN Terremotos",
+        "description": "Sin pausa entre avisos: cada réplica avisa. Sin destinos ni luces, no se avisa a nadie. El TTS solo tiene sentido en móviles (app companion) o grupos formados solo por móviles. El silencio viene desactivado y se ignora por encima del umbral de magnitud.",
+        "data": {
+          "zone_entity": "Zona de aviso",
+          "min_magnitude": "Magnitud mínima",
+          "scan_seconds": "Intervalo de consulta (segundos)",
+          "notify_targets": "Notificar a (dispositivos o grupos notify)",
+          "tts_targets": "Con TTS además (subconjunto de los anteriores)",
+          "tts_repetitions": "Repeticiones del TTS",
+          "alert_min_magnitude": "Magnitud mínima para avisar",
+          "persistent_notification": "Notificación persistente en Home Assistant",
+          "lights": "Luces de aviso",
+          "light_seconds": "Parpadeo de luces (segundos)",
+          "quiet_enabled": "Horario de silencio",
+          "quiet_start": "Silencio desde",
+          "quiet_end": "Silencio hasta",
+          "quiet_bypass_magnitude": "Ignorar silencio si magnitud mayor que"
+        }
       }
     }
   },
@@ -37,17 +61,10 @@
       "ultimo_terremoto": {
         "name": "Último terremoto"
       }
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "data": {
-          "min_magnitude": "Magnitud mínima",
-          "zone_entity": "Zona de aviso",
-          "scan_seconds": "Intervalo de consulta (segundos)"
-        },
-        "title": "IGN Terremotos"
+    },
+    "button": {
+      "probar_aviso": {
+        "name": "Probar aviso"
       }
     }
   }

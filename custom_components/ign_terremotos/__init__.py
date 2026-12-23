@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY, DOMAIN
 from .coordinator import IgnCoordinator
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 CARD_URL = "/ign_terremotos/ign-terremotos-map-card.js"
 
 

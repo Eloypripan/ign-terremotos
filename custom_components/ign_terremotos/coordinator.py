@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .alerts import AlertManager
 from .api import Earthquake, async_fetch_events, distance_km
 from .const import (
     CONF_MIN_MAGNITUDE,
@@ -46,6 +47,7 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.entry = entry
+        self.alerts = AlertManager(hass, entry)
         self._seen_ids: set[str] = set()
         self._first_update = True
         seconds = entry.options.get(
@@ -121,6 +123,12 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
                     payload["zone_entity"] = self.zone_entity
                     payload["source"] = "ign"
                     self.hass.bus.async_fire(EVENT_NEW_EARTHQUAKE, payload)
+                    # Aviso integrado (si hay destinos/luces): sin pausa
+                    # entre eventos, cada réplica avisa. En segundo plano
+                    # para no bloquear la actualización.
+                    self.hass.async_create_task(
+                        self.alerts.async_alert(event, distances[event.event_id])
+                    )
         self._seen_ids = current_ids
         self._first_update = False
 
