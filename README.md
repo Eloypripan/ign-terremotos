@@ -28,6 +28,22 @@ calculadas respecto a una zona de Home Assistant.
 Los nombres exactos pueden variar según el idioma y el registro de
 entidades de cada instalación.
 
+## Tarjeta de mapa
+
+La integración incluye una tarjeta estilo web del IGN (color y tamaño
+del círculo según magnitud, etiqueta con la magnitud y leyenda). Tras
+instalar y reiniciar, añádela a cualquier vista:
+
+```yaml
+type: custom:ign-terremotos-map-card
+# entity: sensor.ign_terremotos_ultimo_terremoto  # por defecto
+# zoom: 7
+# height: 70vh
+```
+
+Pinta los eventos del atributo `eventos` del sensor, sin depender del
+radio de IGN Sismología ni de tarjetas de terceros.
+
 ## Evento
 
 Cuando aparece un evento nuevo dentro de la zona (no en la primera
