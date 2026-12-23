@@ -80,9 +80,9 @@ class IgnTerremotosMapCard extends HTMLElement {
     if (!el) return;
     if (!this._map) {
       this._map = L.map(el).setView([37.46, -3.93], this._config.zoom);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
-        maxZoom: 18,
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
       }).addTo(this._map);
       this._layer = L.layerGroup().addTo(this._map);
       setTimeout(() => this._map.invalidateSize(), 100);
@@ -115,7 +115,10 @@ class IgnTerremotosMapCard extends HTMLElement {
       }).addTo(this._layer);
       bounds.push([lat, lon]);
     }
-    if (bounds.length) this._map.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
+    if (bounds.length) {
+      this._map.invalidateSize();
+      this._map.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
+    }
   }
 
   getCardSize() {
