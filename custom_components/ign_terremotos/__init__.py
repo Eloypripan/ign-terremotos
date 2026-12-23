@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components import frontend
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -10,6 +14,17 @@ from .const import DOMAIN
 from .coordinator import IgnCoordinator
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+CARD_URL = "/ign_terremotos/ign-terremotos-map-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Registra la tarjeta de mapa incluida en la integración."""
+    card_path = Path(__file__).parent / "frontend" / "ign-terremotos-map-card.js"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card_path), cache_headers=False)]
+    )
+    frontend.add_extra_js_url(hass, CARD_URL)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

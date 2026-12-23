@@ -56,6 +56,8 @@ class LatestEarthquakeSensor(IgnEntity, SensorEntity):
         attrs = _event_attrs(data.latest, data.latest_distance_km)
         attrs["zone_entity"] = data.zone_entity
         attrs["zone_radius_km"] = data.zone_radius_km
+        # Lista completa para la tarjeta de mapa incluida.
+        attrs["eventos"] = [event.as_dict() for event in data.events[:50]]
         return attrs
 
 
