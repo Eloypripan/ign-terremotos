@@ -39,9 +39,10 @@ class IgnTerremotosMapCard extends HTMLElement {
     };
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `
+      <link rel="stylesheet" href="${LEAFLET_CSS}">
       <style>
         ha-card { overflow: hidden; }
-        #map { height: ${this._config.height}; width: 100%; z-index: 0; }
+        #map { height: ${this._config.height}; min-height: 480px; width: 100%; z-index: 0; position: relative; }
         .legend { display:flex; gap:12px; flex-wrap:wrap; padding:8px 12px;
           font-size:12px; color: var(--primary-text-color); }
         .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
