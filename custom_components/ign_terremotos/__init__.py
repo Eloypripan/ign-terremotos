@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from homeassistant.components import frontend
@@ -23,7 +24,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL, str(card_path), cache_headers=False)]
     )
-    frontend.add_extra_js_url(hass, CARD_URL)
+    # Con la versión en la URL: sin ella el navegador sirve el JS
+    # cacheado de la versión anterior tras actualizar.
+    manifest = json.loads((Path(__file__).parent / "manifest.json").read_text())
+    frontend.add_extra_js_url(hass, f"{CARD_URL}?v={manifest['version']}")
     return True
 
 
