@@ -80,3 +80,61 @@ y duplique cada terremoto junto a las `geo_location` del IGN.
 Nota: el feed del IGN publica los terremotos de los últimos diez días y
 suele incluir solo eventos de cierta magnitud; la magnitud mínima de la
 integración filtra sobre lo que el feed ya publica.
+
+## Los dos mapas
+
+### 1. Mapa incluido en la integración (recomendado)
+
+No necesita tarjetas de terceros ni la integración oficial IGN
+Sismología. Añade a una vista:
+
+```yaml
+type: custom:ign-terremotos-map-card
+# entity: sensor.ign_terremotos_ultimo_terremoto
+# zone_entity: zone.zona_de_aviso_de_terremotos
+# zoom: 7
+# height: 70vh
+```
+
+Pinta cada evento una vez, con círculo de color y tamaño según magnitud
+(amarillo ≤2, naranja claro 2–3, naranja oscuro 3–4, rojo >4),
+etiqueta con la magnitud, leyenda y, en azul discontinuo, el círculo
+de la zona de aviso configurada.
+
+### 2. Mapa con ha-map-card + IGN Sismología oficial
+
+Alternativa con la integración oficial `ign_sismologia` (entidades
+`geo_location`) y la tarjeta `ha-map-card` de Marketplace. Ojo: esa
+integración filtra por su propio radio (p. ej. 100 km), así que no
+pinta eventos lejanos que el mapa incluido sí muestra. Ejemplo de
+configuración YAML de la oficial:
+
+```yaml
+geo_location:
+  - platform: ign_sismologia
+    radius: 100
+    minimum_magnitude: 1.0
+```
+
+y en la vista una `custom:map-card` (ha-map-card) con las entidades
+`geo_location` generadas, coloreando por su atributo `magnitude`.
+
+## Zona de aviso y notificaciones
+
+- Qué zona se usa: Ajustes → Dispositivos y servicios → IGN
+  Terremotos → **Configurar**. Ahí se eligen la zona, la magnitud
+  mínima y el intervalo de consulta en segundos (60 por defecto).
+- El círculo (centro y radio): Ajustes → Áreas, etiquetas y zonas →
+  Zonas → «Zona de aviso de terremotos». Mueve el centro en el mapa y
+  ajusta el radio; la integración lo lee en cada consulta, sin
+  reconfigurar. El mismo círculo se pinta en azul en el mapa incluido.
+- Si la zona configurada no existe, la integración la crea al arrancar:
+  «Zona de aviso de terremotos», pasiva, centrada en la ubicación de
+  Home Assistant y con radio de 80 km. Después puedes moverla o
+  cambiar su radio desde la interfaz.
+- Notificar: crea una automatización con disparador de evento
+  `ign_terremotos_nuevo_evento` (solo salta con eventos nuevos dentro
+  de la zona, no en la primera consulta) y acción de notificación, por
+  ejemplo `notify.notify` con magnitud y lugar del evento. Si la misma
+  zona la usa otra automatización de avisos, agrandar el radio amplía
+  también esos avisos.
