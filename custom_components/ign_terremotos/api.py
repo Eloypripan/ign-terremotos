@@ -38,8 +38,10 @@ class Earthquake:
             "event_id": self.event_id,
             "magnitude": self.magnitude,
             "place": self.place,
-            "latitude": self.latitude,
-            "longitude": self.longitude,
+            # En español a propósito: con latitude/longitude el panel
+            # Mapa pinta estas entidades y duplica cada terremoto.
+            "latitud": self.latitude,
+            "longitud": self.longitude,
             "occurred_at": self.occurred_at.isoformat(),
             "url": self.url,
         }
