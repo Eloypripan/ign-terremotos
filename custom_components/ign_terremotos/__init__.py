@@ -11,7 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY, DOMAIN
 from .coordinator import IgnCoordinator
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
@@ -31,8 +31,33 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
+async def _async_ensure_zone(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Crea la zona de aviso si la configurada no existe."""
+    zone_entity = entry.options.get(
+        CONF_ZONE_ENTITY, entry.data.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY)
+    )
+    if hass.states.get(zone_entity) is not None:
+        return
+    data = hass.data.get("zone")
+    collection = getattr(data, "storage_collection", data)
+    create = getattr(collection, "async_create_item", None)
+    if create is None:
+        return
+    await create(
+        {
+            "name": "Zona de aviso de terremotos",
+            "latitude": hass.config.latitude,
+            "longitude": hass.config.longitude,
+            "radius": 80000,
+            "passive": True,
+            "icon": "mdi:earth",
+        }
+    )
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Configura la integración desde una entrada de configuración."""
+    await _async_ensure_zone(hass, entry)
     coordinator = IgnCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
