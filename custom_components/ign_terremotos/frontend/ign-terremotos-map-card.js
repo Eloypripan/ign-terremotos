@@ -33,6 +33,7 @@ class IgnTerremotosMapCard extends HTMLElement {
   setConfig(config) {
     this._config = {
       entity: "sensor.ign_terremotos_ultimo_terremoto",
+      zone_entity: "zone.zona_de_aviso_de_terremotos",
       zoom: 7,
       height: "70vh",
       ...config,
@@ -73,7 +74,8 @@ class IgnTerremotosMapCard extends HTMLElement {
     if (!this._hass || !this._config) return;
     const state = this._hass.states[this._config.entity];
     const eventos = state?.attributes?.eventos || [];
-    const key = JSON.stringify(eventos.map((e) => [e.event_id, e.magnitude]));
+    const zone = this._hass.states[this._config.zone_entity];
+    const key = JSON.stringify([eventos.map((e) => [e.event_id, e.magnitude]), zone?.attributes]);
     if (key === this._lastKey && this._map) return;
     this._lastKey = key;
     const L = await loadLeaflet();
@@ -93,6 +95,14 @@ class IgnTerremotosMapCard extends HTMLElement {
     }
     this._layer.clearLayers();
     const bounds = [];
+    const za = zone?.attributes;
+    if (za?.latitude != null && za?.longitude != null && za?.radius) {
+      L.circle([za.latitude, za.longitude], {
+        radius: za.radius, color: "#1e88e5", weight: 2, dashArray: "8 6",
+        fillColor: "#1e88e5", fillOpacity: 0.06,
+      }).bindPopup(`Zona de aviso: ${Math.round(za.radius / 1000)} km`).addTo(this._layer);
+      bounds.push([za.latitude, za.longitude]);
+    }
     for (const e of eventos) {
       const lat = e.latitud ?? e.latitude;
       const lon = e.longitud ?? e.longitude;
