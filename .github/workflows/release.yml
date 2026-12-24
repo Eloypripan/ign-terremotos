@@ -24,15 +24,21 @@ jobs:
           VERSION=$(python3 -c "import json; print(json.load(open('custom_components/ign_terremotos/manifest.json'))['version'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Crear zip de la integración
+        run: |
+          cd custom_components/ign_terremotos
+          zip -r ../../ign_terremotos.zip . -x "__pycache__/*" "*.pyc"
+
       - name: Crear release si no existe
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.version.outputs.version }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "La release $TAG ya existe, no se crea otra."
+            echo "La release $TAG ya existe, se actualiza el asset."
+            gh release upload "$TAG" ign_terremotos.zip --clobber
           else
-            gh release create "$TAG" \
+            gh release create "$TAG" ign_terremotos.zip \
               --title "IGN Terremotos ${{ steps.version.outputs.version }}" \
               --generate-notes
           fi
