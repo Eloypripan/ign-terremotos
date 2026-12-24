@@ -1,4 +1,4 @@
-"""Integración IGN Terremotos para Home Assistant."""
+"""Integración Terremotos España para Home Assistant."""
 
 from __future__ import annotations
 

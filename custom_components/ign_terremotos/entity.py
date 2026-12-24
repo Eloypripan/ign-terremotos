@@ -1,4 +1,4 @@
-"""Entidad base de IGN Terremotos."""
+"""Entidad base de Terremotos España."""
 
 from __future__ import annotations
 
@@ -15,9 +15,11 @@ _STORE_DOMAINS = {"marketplace", "hacs"}
 
 
 def store_identifiers(devices) -> set[tuple[str, str]]:
-    """Identifiers del dispositivo Marketplace/HACS de IGN Terremotos.
+    """Identifiers del dispositivo Marketplace/HACS de Terremotos España.
 
-    Busca en el registro un dispositivo llamado «IGN Terremotos» con
+    Busca en el registro un dispositivo llamado «Terremotos España»
+    (o con el nombre anterior «IGN Terremotos», si la tienda aún no
+    ha refrescado) con
     algún identifier de dominio marketplace/hacs y devuelve esos
     identifiers (sin hardcodear el id concreto de cada instalación).
     Si no existe (instalación manual), devuelve un set vacío.
@@ -28,7 +30,7 @@ def store_identifiers(devices) -> set[tuple[str, str]]:
             getattr(device, "name", None),
             getattr(device, "name_by_user", None),
         }
-        if "IGN Terremotos" not in names:
+        if not names & {"Terremotos España", "IGN Terremotos"}:
             continue
         for domain, identifier in getattr(device, "identifiers", set()) or set():
             if domain in _STORE_DOMAINS:
@@ -47,7 +49,7 @@ def _device_info(coordinator: IgnCoordinator) -> DeviceInfo:
         pass
     return DeviceInfo(
         identifiers=identifiers,
-        name="IGN Terremotos",
+        name="Terremotos España",
         manufacturer="Eloypripan",
         model="Seismology",
     )

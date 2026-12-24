@@ -1,4 +1,4 @@
-"""Flujo de configuración de IGN Terremotos."""
+"""Flujo de configuración de Terremotos España."""
 
 from __future__ import annotations
 
@@ -208,7 +208,7 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             await _async_apply_zone_radius(self.hass, None, user_input)
             return self.async_create_entry(
-                title="IGN Terremotos", data=user_input
+                title="Terremotos España", data=user_input
             )
         return self.async_show_form(
             step_id="user", data_schema=vol.Schema(_base_schema({}, self.hass))

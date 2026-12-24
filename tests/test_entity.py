@@ -54,16 +54,21 @@ def device(name, identifiers, name_by_user=None):
 
 # Caso real de Eloy: dispositivo Marketplace + el propio.
 devices = [
-    device("IGN Terremotos", {("marketplace", "1507575764")}),
-    device("IGN Terremotos", {("ign_terremotos", "abc123")}),
+    device("Terremotos España", {("marketplace", "1507575764")}),
+    device("Terremotos España", {("ign_terremotos", "abc123")}),
     device("Otra cosa", {("marketplace", "999")}),
 ]
 assert entity.store_identifiers(devices) == {("marketplace", "1507575764")}
 
 # HACS clásico también vale; nombre puesto por el usuario también.
 assert entity.store_identifiers(
-    [device(None, {("hacs", "42")}, name_by_user="IGN Terremotos")]
+    [device(None, {("hacs", "42")}, name_by_user="Terremotos España")]
 ) == {("hacs", "42")}
+
+# Nombre anterior de la tienda (sin refrescar) también vale.
+assert entity.store_identifiers(
+    [device("IGN Terremotos", {("marketplace", "1507575764")})]
+) == {("marketplace", "1507575764")}
 
 # Sin dispositivo de tienda: vacío, funciona como hasta ahora.
 assert entity.store_identifiers(devices[1:]) == set()
@@ -92,7 +97,7 @@ assert info["identifiers"] == {
 }, info
 assert info["manufacturer"] == "Eloypripan"
 assert info["model"] == "Seismology"
-assert info["name"] == "IGN Terremotos"
+assert info["name"] == "Terremotos España"
 
 # Sin registro accesible: solo el identifier propio, sin romper.
 coordinator.hass = None

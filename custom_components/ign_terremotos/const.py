@@ -1,4 +1,4 @@
-"""Constantes de la integración IGN Terremotos."""
+"""Constantes de la integración Terremotos España."""
 
 DOMAIN = "ign_terremotos"
 FEED_URL = "https://www.ign.es/ign/RssTools/sismologia.xml"

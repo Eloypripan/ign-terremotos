@@ -1,4 +1,4 @@
-# IGN Terremotos (integración propia)
+# Terremotos España (integración propia)
 
 [![Validate](https://github.com/Eloypripan/ign-terremotos/actions/workflows/validate.yml/badge.svg)](https://github.com/Eloypripan/ign-terremotos/actions/workflows/validate.yml)
 
@@ -83,7 +83,7 @@ con magnitud, lugar, coordenadas, fecha, distancia, zona, fuente
 
 Añade este repositorio como repositorio personalizado
 (`https://github.com/Eloypripan/ign-terremotos`, categoría Integration),
-instala «IGN Terremotos» y reinicia Home Assistant.
+instala «Terremotos España» y reinicia Home Assistant.
 
 ### Manual
 
@@ -91,7 +91,7 @@ instala «IGN Terremotos» y reinicia Home Assistant.
    `custom_components` de tu configuración de Home Assistant.
 2. Reinicia Home Assistant.
 3. Ajustes → Dispositivos y servicios → Añadir integración →
-   «IGN Terremotos».
+   «Terremotos España».
 4. Elige la zona, la magnitud mínima para pintar y el intervalo de consulta.
 
 El centro de la zona se lee en cada actualización. El radio de aviso

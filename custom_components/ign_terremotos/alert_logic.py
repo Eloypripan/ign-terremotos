@@ -1,4 +1,4 @@
-"""Lógica pura de avisos de IGN Terremotos (sin dependencias de HA).
+"""Lógica pura de avisos de Terremotos España (sin dependencias de HA).
 
 Reglas pedidas por Eloy:
 - Sin pausa entre avisos: cada evento nuevo avisa, las réplicas importan.

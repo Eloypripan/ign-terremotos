@@ -1,4 +1,4 @@
-// Tarjeta de mapa estilo IGN incluida en la integración IGN Terremotos.
+// Tarjeta de mapa estilo IGN incluida en la integración Terremotos España.
 // Lee los eventos del atributo `eventos` del sensor de último terremoto.
 const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
 const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
@@ -153,6 +153,6 @@ customElements.define("ign-terremotos-map-card", IgnTerremotosMapCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "ign-terremotos-map-card",
-  name: "IGN Terremotos Mapa",
+  name: "Terremotos España Mapa",
   description: "Terremotos del IGN estilo web IGN: color y tamaño por magnitud.",
 });

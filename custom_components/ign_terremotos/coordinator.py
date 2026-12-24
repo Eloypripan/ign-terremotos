@@ -1,4 +1,4 @@
-"""Coordinador de datos de IGN Terremotos."""
+"""Coordinador de datos de Terremotos España."""
 
 from __future__ import annotations
 

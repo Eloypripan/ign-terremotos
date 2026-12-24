@@ -1,4 +1,4 @@
-"""Botón de prueba de avisos de IGN Terremotos."""
+"""Botón de prueba de avisos de Terremotos España."""
 
 from __future__ import annotations
 

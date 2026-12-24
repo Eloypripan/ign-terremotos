@@ -1,4 +1,4 @@
-"""Sensor binario de IGN Terremotos."""
+"""Sensor binario de Terremotos España."""
 
 from __future__ import annotations
 
