@@ -48,15 +48,18 @@ selector = types.ModuleType("homeassistant.helpers.selector")
 
 class _Any:
     def __init__(self, *args, **kwargs):
-        pass
+        self.args = args
+        self.kwargs = kwargs
 
 
 for _name in (
-    "NumberSelector", "NumberSelectorConfig", "EntitySelector",
-    "EntitySelectorConfig", "SelectSelector", "SelectSelectorConfig",
+    "NumberSelector", "EntitySelector", "SelectSelector",
     "BooleanSelector", "TimeSelector",
 ):
     setattr(selector, _name, _Any)
+# Los *Config de HA son TypedDict: dict con las claves pasadas.
+for _name in ("NumberSelectorConfig", "EntitySelectorConfig", "SelectSelectorConfig"):
+    setattr(selector, _name, lambda **kwargs: dict(kwargs))
 selector.SelectOptionDict = lambda **kwargs: kwargs
 selector.NumberSelectorMode = types.SimpleNamespace(BOX="box", SLIDER="slider")
 selector.SelectSelectorMode = types.SimpleNamespace(LIST="list", DROPDOWN="dropdown")
@@ -112,3 +115,17 @@ suggested2 = {marker.key: marker.default for marker in schema2}
 assert suggested2["alert_radius_km"] == 80, suggested2
 json.dumps(suggested2)
 print("alert_radius_km OK", suggested2["alert_radius_km"])
+
+
+# Regresión 400 en Configurar (.13): serializar el schema como HA
+# valida cada selector con su CONFIG_SCHEMA; en number,
+# unit_of_measurement debe ser str si la clave está presente.
+# Pasarlo como None rompía la serialización -> 400 sin traceback.
+for marker, sel in schema2.items():
+    config = sel.args[0] if getattr(sel, "args", None) else {}
+    if isinstance(config, dict) and "unit_of_measurement" in config:
+        assert isinstance(config["unit_of_measurement"], str), (marker.key, config)
+# Y el radio sí lleva su unidad.
+radius_sel = next(sel for m, sel in schema2.items() if m.key == "alert_radius_km")
+assert radius_sel.args[0]["unit_of_measurement"] == "km"
+print("selector serialize OK (sin unit_of_measurement=None)")

@@ -51,19 +51,22 @@ def _as_list(value) -> list:
 
 
 def _number(minimum, maximum, step, slider=False, unit=None):
-    return selector.NumberSelector(
-        selector.NumberSelectorConfig(
-            min=minimum,
-            max=maximum,
-            step=step,
-            mode=(
-                selector.NumberSelectorMode.SLIDER
-                if slider
-                else selector.NumberSelectorMode.BOX
-            ),
-            unit_of_measurement=unit,
-        )
+    config = selector.NumberSelectorConfig(
+        min=minimum,
+        max=maximum,
+        step=step,
+        mode=(
+            selector.NumberSelectorMode.SLIDER
+            if slider
+            else selector.NumberSelectorMode.BOX
+        ),
     )
+    # Sin unidad hay que omitir la clave: unit_of_measurement=None no
+    # pasa el CONFIG_SCHEMA del selector (espera str) y HA responde
+    # 400 Bad Request al serializar el formulario de Configurar.
+    if unit is not None:
+        config["unit_of_measurement"] = unit
+    return selector.NumberSelector(config)
 
 
 def _zone_radius_km(hass, defaults) -> float:
