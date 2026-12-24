@@ -20,6 +20,6 @@ class IgnEntity(CoordinatorEntity[IgnCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, coordinator.entry.entry_id)},
             name="IGN Terremotos",
-            manufacturer="Instituto Geográfico Nacional",
-            model="GeoRSS sismología",
+            manufacturer="Eloypripan",
+            model="Seismology",
         )
