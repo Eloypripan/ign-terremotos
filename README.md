@@ -23,7 +23,7 @@ Elegibles en **Configurar** (por defecto las tres activas):
   (`https://earthquake.usgs.gov/fdsnws/event/1/query`).
 
 EMSC y USGS se consultan alrededor del centro de la zona (radio de la
-zona o 300 km, el mayor), con la magnitud mínima configurada y ventana
+zona o 300 km, el mayor), con la magnitud mínima para pintar configurada y ventana
 de los últimos diez días. Si una fuente falla, las demás siguen.
 
 El mismo terremoto publicado por varias fuentes se deduplica (hora a
@@ -92,7 +92,7 @@ instala «IGN Terremotos» y reinicia Home Assistant.
 2. Reinicia Home Assistant.
 3. Ajustes → Dispositivos y servicios → Añadir integración →
    «IGN Terremotos».
-4. Elige la zona, la magnitud mínima y el intervalo de consulta.
+4. Elige la zona, la magnitud mínima para pintar y el intervalo de consulta.
 
 El centro de la zona se lee en cada actualización. El radio de aviso
 se fija en **Configurar** (deslizador en km) y manda sobre el radio de
@@ -103,7 +103,7 @@ Las coordenadas van en atributos `latitud`/`longitud` (no
 y duplique cada terremoto junto a las `geo_location` del IGN.
 
 Nota: el feed del IGN publica los terremotos de los últimos diez días y
-suele incluir solo eventos de cierta magnitud; la magnitud mínima de la
+suele incluir solo eventos de cierta magnitud; la magnitud mínima para pintar de la
 integración filtra sobre lo que el feed ya publica.
 
 ## Los dos mapas
@@ -148,7 +148,7 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
 
 - Qué zona se usa: Ajustes → Dispositivos y servicios → IGN
   Terremotos → **Configurar**. Ahí se eligen la zona, el **radio de
-  aviso (km, deslizador)**, la magnitud mínima, las fuentes, el
+  aviso (km, deslizador)**, la magnitud mínima para pintar, las fuentes, el
   intervalo de consulta en segundos (60 por defecto) y todo el
   sistema de avisos (notificaciones, TTS, luces, silencio).
 - El radio de aviso manda sobre el radio de la zona de HA para los
@@ -171,9 +171,11 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
 Opcional y desactivado por defecto: sin destinos ni luces elegidos no
 se avisa a nadie. Está en **varios sitios vinculados**: en
 **Configurar**, junto a la zona, y en los **Controles del
-dispositivo** (radio de aviso, magnitud mínima para aviso,
+dispositivo** (radio de aviso, magnitud mínima para pintar,
+magnitud mínima para avisar, magnitud que ignora el silencio,
 repeticiones TTS, segundos de parpadeo de luces, interruptor general
-de avisos, aviso persistente y horario de silencio). Ambos leen y
+de avisos, aviso persistente, horario de silencio y silencio
+desde/hasta). Ambos leen y
 guardan las mismas opciones: cambiar un control se refleja en
 Configurar y cambiar en Configurar se refleja en los controles tras
 recargar la entrada; cambiar un control se aplica al momento, sin
@@ -192,8 +194,13 @@ prueba); encendido sin destinos ni luces sigue sin avisar a nadie.
   `media_stream: alarm_stream`). Solo tiene sentido en móviles o en
   grupos formados solo por móviles. Repeticiones configurables
   (2 por defecto, con 5 segundos entre ellas).
-- **Magnitud mínima para avisar**: independiente de la de las
-  entidades (2,0 por defecto).
+- **Dos magnitudes mínimas separadas**, ambas en Controles y en
+  Configurar, cada una vinculada consigo misma entre los dos sitios:
+  **para pintar** (2,0 por defecto) filtra qué terremotos salen en
+  sensores y mapa, y **para avisar** (2,0 por defecto) decide desde
+  qué magnitud se avisa. Cambiar una no toca la otra; ojo, si la de
+  pintar es mayor que la de avisar, los eventos por debajo de la de
+  pintar ni se ven ni avisan.
 - **Luces de aviso**: parpadean en segundos configurables (10 por
   defecto) con el color por magnitud del mapa (amarillo ≤2, naranja
   claro 2–3, naranja oscuro 3–4, rojo >4) y al terminar restauran su
@@ -203,9 +210,12 @@ prueba); encendido sin destinos ni luces sigue sin avisar a nadie.
 - **Sin pausa entre avisos**: cada evento nuevo dentro de la zona
   avisa, réplicas incluidas. No avisa en la primera consulta tras
   arrancar ni repite eventos ya vistos.
-- **Horario de silencio**: opcional y desactivado por defecto. Si se
-  activa, entre las horas elegidas no se avisa… salvo que la magnitud
-  supere el umbral configurable (5,1 por defecto), que siempre avisa.
+- **Horario de silencio**: opcional y desactivado por defecto, con
+  interruptor y horas **silencio desde/hasta** en Controles y en
+  Configurar (23:00–07:00 por defecto, cruzando medianoche). Si se
+  activa, entre esas horas no se avisa… salvo que la magnitud supere
+  la **magnitud que ignora el silencio** (5,1 por defecto, también en
+  Controles y en Configurar), que siempre avisa.
 - Botón **Probar aviso** en el dispositivo de la integración: envía un
   aviso de prueba (magnitud 4,6) a los destinos y luces configurados,
   saltándose magnitud mínima y silencio.

@@ -11,7 +11,7 @@
           "zone_entity": "Zona de aviso",
           "alert_radius_km": "Radio de aviso",
           "sources": "Fuentes (tiempo real)",
-          "min_magnitude": "Magnitud mínima",
+          "min_magnitude": "Magnitud mínima para pintar",
           "scan_seconds": "Intervalo de consulta (segundos)"
         }
       }
@@ -26,7 +26,7 @@
           "zone_entity": "Zona de aviso",
           "alert_radius_km": "Radio de aviso",
           "sources": "Fuentes (tiempo real)",
-          "min_magnitude": "Magnitud mínima",
+          "min_magnitude": "Magnitud mínima para pintar",
           "scan_seconds": "Intervalo de consulta (segundos)",
           "notify_targets": "Notificar a (dispositivos o grupos notify)",
           "tts_targets": "Con TTS además (subconjunto de los anteriores)",
@@ -38,7 +38,7 @@
           "quiet_enabled": "Horario de silencio",
           "quiet_start": "Silencio desde",
           "quiet_end": "Silencio hasta",
-          "quiet_bypass_magnitude": "Ignorar silencio si magnitud mayor que",
+          "quiet_bypass_magnitude": "Magnitud que ignora el silencio",
           "alerts_enabled": "Avisos activados"
         }
       }
@@ -76,14 +76,20 @@
       "radio_aviso": {
         "name": "Radio de aviso"
       },
+      "magnitud_minima": {
+        "name": "Magnitud mínima para pintar"
+      },
       "magnitud_minima_aviso": {
-        "name": "Magnitud mínima para aviso"
+        "name": "Magnitud mínima para avisar"
       },
       "repeticiones_tts": {
         "name": "Repeticiones TTS"
       },
       "segundos_parpadeo_luces": {
         "name": "Segundos parpadeo luces"
+      },
+      "magnitud_ignora_silencio": {
+        "name": "Magnitud que ignora el silencio"
       }
     },
     "switch": {
@@ -95,6 +101,14 @@
       },
       "horario_silencio": {
         "name": "Horario de silencio"
+      }
+    },
+    "time": {
+      "silencio_desde": {
+        "name": "Silencio desde"
+      },
+      "silencio_hasta": {
+        "name": "Silencio hasta"
       }
     }
   }

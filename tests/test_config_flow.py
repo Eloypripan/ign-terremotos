@@ -129,3 +129,15 @@ for marker, sel in schema2.items():
 radius_sel = next(sel for m, sel in schema2.items() if m.key == "alert_radius_km")
 assert radius_sel.args[0]["unit_of_measurement"] == "km"
 print("selector serialize OK (sin unit_of_measurement=None)")
+
+# Dos magnitudes separadas en Configurar: pintar y avisar, cada una
+# con su valor (no se igualan entre sí).
+schema3 = flow._options_schema(None, {
+    "min_magnitude": 1.5, "alert_min_magnitude": 3.0,
+    "quiet_start": "22:30:00", "quiet_end": "08:00:00"})
+suggested3 = {marker.key: marker.default for marker in schema3}
+assert suggested3["min_magnitude"] == 1.5
+assert suggested3["alert_min_magnitude"] == 3.0
+assert suggested3["quiet_start"] == "22:30:00"
+assert suggested3["quiet_end"] == "08:00:00"
+print("magnitudes separadas y silencio en Configurar OK")

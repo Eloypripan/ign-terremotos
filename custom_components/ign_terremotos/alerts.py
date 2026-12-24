@@ -100,6 +100,7 @@ class AlertManager:
             return
         if not test and not should_alert(
             event.magnitude,
+            # Magnitud mínima PARA AVISAR, separada de la de pintar.
             alert_min_magnitude=float(
                 self._opt(CONF_ALERT_MIN_MAGNITUDE, DEFAULT_ALERT_MIN_MAGNITUDE)
             ),

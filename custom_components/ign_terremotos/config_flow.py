@@ -205,7 +205,9 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
         if user_input is not None:
-            return self.async_create_entry(title="IGN Terremotos", data=user_input)
+            return self.async_create_entry(
+                title="IGN Terremotos", data=user_input
+            )
         return self.async_show_form(
             step_id="user", data_schema=vol.Schema(_base_schema({}, self.hass))
         )
@@ -220,9 +222,10 @@ class IgnTerremotosOptionsFlow(config_entries.OptionsFlow):
     """Opciones: zona, magnitud, intervalo y avisos (notify/TTS/luces)."""
 
     async def async_step_init(self, user_input=None):
-        if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
         defaults = {**self.config_entry.data, **self.config_entry.options}
+        if user_input is not None:
+            # Las dos magnitudes van separadas, tal cual se enviaron.
+            return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(
             step_id="init", data_schema=_options_schema(self.hass, defaults)
         )

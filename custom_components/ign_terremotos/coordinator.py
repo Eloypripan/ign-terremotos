@@ -95,6 +95,8 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
 
     @property
     def min_magnitude(self) -> float:
+        # Magnitud mínima PARA PINTAR (sensores/mapa), separada de la
+        # de avisar.
         return float(
             self.entry.options.get(
                 CONF_MIN_MAGNITUDE,

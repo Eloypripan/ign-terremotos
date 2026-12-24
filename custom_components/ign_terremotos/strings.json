@@ -11,7 +11,7 @@
           "zone_entity": "Alert zone",
           "alert_radius_km": "Alert radius",
           "sources": "Sources (real-time)",
-          "min_magnitude": "Minimum magnitude",
+          "min_magnitude": "Minimum magnitude to display",
           "scan_seconds": "Polling interval (seconds)"
         }
       }
@@ -26,7 +26,7 @@
           "zone_entity": "Alert zone",
           "alert_radius_km": "Alert radius",
           "sources": "Sources (real-time)",
-          "min_magnitude": "Minimum magnitude",
+          "min_magnitude": "Minimum magnitude to display",
           "scan_seconds": "Polling interval (seconds)",
           "notify_targets": "Notify (devices or notify groups)",
           "tts_targets": "Also speak TTS (subset of the above)",
@@ -38,7 +38,7 @@
           "quiet_enabled": "Quiet hours",
           "quiet_start": "Quiet from",
           "quiet_end": "Quiet until",
-          "quiet_bypass_magnitude": "Ignore quiet hours if magnitude above",
+          "quiet_bypass_magnitude": "Magnitude that ignores quiet hours",
           "alerts_enabled": "Alerts enabled"
         }
       }
@@ -76,6 +76,9 @@
       "radio_aviso": {
         "name": "Alert radius"
       },
+      "magnitud_minima": {
+        "name": "Minimum magnitude to display"
+      },
       "magnitud_minima_aviso": {
         "name": "Minimum magnitude to alert"
       },
@@ -84,6 +87,9 @@
       },
       "segundos_parpadeo_luces": {
         "name": "Light flashing seconds"
+      },
+      "magnitud_ignora_silencio": {
+        "name": "Magnitude that ignores quiet hours"
       }
     },
     "switch": {
@@ -95,6 +101,14 @@
       },
       "horario_silencio": {
         "name": "Quiet hours"
+      }
+    },
+    "time": {
+      "silencio_desde": {
+        "name": "Quiet from"
+      },
+      "silencio_hasta": {
+        "name": "Quiet until"
       }
     }
   }

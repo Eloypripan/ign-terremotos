@@ -21,6 +21,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.NUMBER,
     Platform.SWITCH,
+    Platform.TIME,
 ]
 CARD_URL = "/ign_terremotos/ign-terremotos-map-card.js"
 

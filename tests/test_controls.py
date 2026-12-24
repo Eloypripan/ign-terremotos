@@ -12,10 +12,12 @@ sys.modules["ign_terremotos"] = package
 
 from ign_terremotos import const, controls  # noqa: E402
 
-# Los 7 controles pedidos, sobre las mismas claves que Configurar.
+# Controles sobre las mismas claves que Configurar.
 assert [c.key for c in controls.NUMBER_CONTROLS] == [
     const.CONF_ALERT_RADIUS_KM,
+    const.CONF_MIN_MAGNITUDE,
     const.CONF_ALERT_MIN_MAGNITUDE,
+    const.CONF_QUIET_BYPASS_MAGNITUDE,
     const.CONF_TTS_REPETITIONS,
     const.CONF_LIGHT_SECONDS,
 ]
@@ -24,6 +26,12 @@ assert [c.key for c in controls.SWITCH_CONTROLS] == [
     const.CONF_PERSISTENT_NOTIFICATION,
     const.CONF_QUIET_ENABLED,
 ]
+# Horario de silencio: horas inicio/fin también en Controles.
+assert [c.key for c in controls.TIME_CONTROLS] == [
+    const.CONF_QUIET_START,
+    const.CONF_QUIET_END,
+]
+assert [c.default for c in controls.TIME_CONTROLS] == ["23:00:00", "07:00:00"]
 radio = controls.NUMBER_CONTROLS[0]
 assert (radio.minimum, radio.maximum, radio.unit, radio.slider) == (5, 500, "km", True)
 # Interruptor general encendido por defecto; sin destinos no avisa
@@ -58,7 +66,7 @@ assert controls.consume_control_update(hass, "abc") is True
 assert controls.consume_control_update(hass, "abc") is False
 
 # Sin entity_category: salen en Controles, no en Configuración.
-for name in ("number.py", "switch.py"):
+for name in ("number.py", "switch.py", "time.py"):
     assert "_attr_entity_category" not in (root / name).read_text()
 
 # Nombres es/en para todos los controles.
@@ -68,6 +76,66 @@ for rel in ("strings.json", "translations/en.json", "translations/es.json"):
         assert data["entity"]["number"][control.translation_key]["name"]
     for control in controls.SWITCH_CONTROLS:
         assert data["entity"]["switch"][control.translation_key]["name"]
+    for control in controls.TIME_CONTROLS:
+        assert data["entity"]["time"][control.translation_key]["name"]
     assert data["options"]["step"]["init"]["data"]["alerts_enabled"]
 
 print("test_controls OK")
+
+# Dos magnitudes SEPARADAS, cada una vinculada consigo misma entre
+# Controles y Configurar: pintar (sensores/mapa) y avisar.
+mag_entry = types.SimpleNamespace(
+    entry_id="mag",
+    data={const.CONF_MIN_MAGNITUDE: 1.5, const.CONF_ALERT_MIN_MAGNITUDE: 3.0},
+    options={},
+)
+assert controls.option_value(mag_entry, const.CONF_MIN_MAGNITUDE, 2.0) == 1.5
+assert controls.option_value(mag_entry, const.CONF_ALERT_MIN_MAGNITUDE, 2.0) == 3.0
+# Cambiar una NO toca la otra.
+opts = controls.updated_options(mag_entry, const.CONF_MIN_MAGNITUDE, 1.0)
+assert opts[const.CONF_MIN_MAGNITUDE] == 1.0
+assert const.CONF_ALERT_MIN_MAGNITUDE not in opts
+opts = controls.updated_options(mag_entry, const.CONF_ALERT_MIN_MAGNITUDE, 2.5)
+assert opts[const.CONF_ALERT_MIN_MAGNITUDE] == 2.5
+assert const.CONF_MIN_MAGNITUDE not in opts
+saved.clear()
+controls.save_option(hass, mag_entry, const.CONF_ALERT_MIN_MAGNITUDE, 4.0)
+assert saved == {const.CONF_ALERT_MIN_MAGNITUDE: 4.0}
+print("magnitudes separadas OK")
+
+# Silencio desde/hasta: control Time <-> Configurar, mismo formato.
+from datetime import time as _time  # noqa: E402
+
+assert controls.parse_option_time("23:00:00", "07:00:00") == _time(23, 0)
+assert controls.parse_option_time("06:30", "07:00:00") == _time(6, 30)
+assert controls.parse_option_time(_time(22, 15), "07:00:00") == _time(22, 15)
+assert controls.parse_option_time(None, "07:00:00") == _time(7, 0)
+assert controls.parse_option_time("basura", "23:00:00") == _time(23, 0)
+assert controls.format_option_time(_time(6, 30)) == "06:30:00"
+quiet_entry = types.SimpleNamespace(
+    entry_id="quiet",
+    data={const.CONF_QUIET_START: "23:00:00", const.CONF_QUIET_END: "07:00:00"},
+    options={const.CONF_QUIET_START: "22:30:00"},
+)
+# Configurar -> control: options manda.
+assert controls.option_value(
+    quiet_entry, const.CONF_QUIET_START, "23:00:00") == "22:30:00"
+# Control -> Configurar: guarda "HH:MM:SS" sin tocar el resto.
+saved.clear()
+controls.save_option(hass, quiet_entry, const.CONF_QUIET_END,
+                     controls.format_option_time(_time(8, 0)))
+assert saved[const.CONF_QUIET_END] == "08:00:00"
+assert saved[const.CONF_QUIET_START] == "22:30:00"
+print("horario silencio en controles OK")
+
+# Magnitud que ignora el silencio: control vinculado con Configurar.
+bypass = next(c for c in controls.NUMBER_CONTROLS
+              if c.key == const.CONF_QUIET_BYPASS_MAGNITUDE)
+assert bypass.default == 5.1 and bypass.step == 0.1
+assert controls.option_value(
+    types.SimpleNamespace(data={}, options={const.CONF_QUIET_BYPASS_MAGNITUDE: 4.5}),
+    const.CONF_QUIET_BYPASS_MAGNITUDE, bypass.default) == 4.5
+saved.clear()
+controls.save_option(hass, quiet_entry, const.CONF_QUIET_BYPASS_MAGNITUDE, 6.0)
+assert saved[const.CONF_QUIET_BYPASS_MAGNITUDE] == 6.0
+print("magnitud ignora silencio en controles OK")
