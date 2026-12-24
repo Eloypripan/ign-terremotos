@@ -1,0 +1,94 @@
+"""Un solo dispositivo: identifier Marketplace/HACS + propio."""
+
+import importlib
+import pathlib
+import sys
+import types
+
+# Stubs mínimos de Home Assistant (sin instalar HA).
+ha = types.ModuleType("homeassistant")
+ha.__path__ = []
+helpers = types.ModuleType("homeassistant.helpers")
+helpers.__path__ = []
+device_registry = types.ModuleType("homeassistant.helpers.device_registry")
+device_registry.DeviceInfo = lambda **kwargs: dict(kwargs)
+device_registry.async_get = lambda hass: hass.registry
+update_coordinator = types.ModuleType(
+    "homeassistant.helpers.update_coordinator"
+)
+
+
+class _CoordinatorEntity:
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+
+    def __class_getitem__(cls, item):
+        return cls
+
+
+update_coordinator.CoordinatorEntity = _CoordinatorEntity
+sys.modules.update({
+    "homeassistant": ha,
+    "homeassistant.helpers": helpers,
+    "homeassistant.helpers.device_registry": device_registry,
+    "homeassistant.helpers.update_coordinator": update_coordinator,
+})
+
+root = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos"
+package = types.ModuleType("ign_terremotos")
+package.__path__ = [str(root)]
+sys.modules["ign_terremotos"] = package
+# Evitar importar el coordinador real (aiohttp, alertas...).
+coordinator_stub = types.ModuleType("ign_terremotos.coordinator")
+coordinator_stub.IgnCoordinator = object
+sys.modules["ign_terremotos.coordinator"] = coordinator_stub
+
+entity = importlib.import_module("ign_terremotos.entity")
+
+
+def device(name, identifiers, name_by_user=None):
+    return types.SimpleNamespace(
+        name=name, name_by_user=name_by_user, identifiers=identifiers
+    )
+
+
+# Caso real de Eloy: dispositivo Marketplace + el propio.
+devices = [
+    device("IGN Terremotos", {("marketplace", "1507575764")}),
+    device("IGN Terremotos", {("ign_terremotos", "abc123")}),
+    device("Otra cosa", {("marketplace", "999")}),
+]
+assert entity.store_identifiers(devices) == {("marketplace", "1507575764")}
+
+# HACS clásico también vale; nombre puesto por el usuario también.
+assert entity.store_identifiers(
+    [device(None, {("hacs", "42")}, name_by_user="IGN Terremotos")]
+) == {("hacs", "42")}
+
+# Sin dispositivo de tienda: vacío, funciona como hasta ahora.
+assert entity.store_identifiers(devices[1:]) == set()
+assert entity.store_identifiers([]) == set()
+
+# DeviceInfo completo: ambos identifiers, Seismology manda.
+registry = types.SimpleNamespace(
+    devices={str(i): d for i, d in enumerate(devices)}
+)
+coordinator = types.SimpleNamespace(
+    entry=types.SimpleNamespace(entry_id="abc123"),
+    hass=types.SimpleNamespace(registry=registry),
+)
+info = entity._device_info(coordinator)
+assert info["identifiers"] == {
+    ("ign_terremotos", "abc123"),
+    ("marketplace", "1507575764"),
+}, info
+assert info["manufacturer"] == "Eloypripan"
+assert info["model"] == "Seismology"
+assert info["name"] == "IGN Terremotos"
+
+# Sin registro accesible: solo el identifier propio, sin romper.
+coordinator.hass = None
+info = entity._device_info(coordinator)
+assert info["identifiers"] == {("ign_terremotos", "abc123")}, info
+
+print("entity OK", info)
