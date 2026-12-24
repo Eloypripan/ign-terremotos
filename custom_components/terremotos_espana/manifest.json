@@ -5,10 +5,15 @@
     "@Eloypripan"
   ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "zone"
+  ],
   "documentation": "https://github.com/Eloypripan/terremotos-espana",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Eloypripan/terremotos-espana/issues",
   "requirements": [],
-  "version": "2026.12.24.18.4"
+  "version": "2026.12.24.18.5"
 }
