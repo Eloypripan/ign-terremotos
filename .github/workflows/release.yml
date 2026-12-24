@@ -39,6 +39,6 @@ jobs:
             gh release upload "$TAG" ign_terremotos.zip --clobber
           else
             gh release create "$TAG" ign_terremotos.zip \
-              --title "IGN Terremotos ${{ steps.version.outputs.version }}" \
+              --title "Terremotos España ${{ steps.version.outputs.version }}" \
               --generate-notes
           fi
