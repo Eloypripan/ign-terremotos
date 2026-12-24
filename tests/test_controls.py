@@ -15,6 +15,7 @@ from ign_terremotos import const, controls  # noqa: E402
 # Controles sobre las mismas claves que Configurar.
 assert [c.key for c in controls.NUMBER_CONTROLS] == [
     const.CONF_ALERT_RADIUS_KM,
+    const.CONF_SCAN_SECONDS,
     const.CONF_MIN_MAGNITUDE,
     const.CONF_ALERT_MIN_MAGNITUDE,
     const.CONF_QUIET_BYPASS_MAGNITUDE,
@@ -66,7 +67,7 @@ assert controls.consume_control_update(hass, "abc") is True
 assert controls.consume_control_update(hass, "abc") is False
 
 # Sin entity_category: salen en Controles, no en Configuración.
-for name in ("number.py", "switch.py", "time.py"):
+for name in ("number.py", "switch.py", "time.py", "select.py"):
     assert "_attr_entity_category" not in (root / name).read_text()
 
 # Nombres es/en para todos los controles.
@@ -78,6 +79,7 @@ for rel in ("strings.json", "translations/en.json", "translations/es.json"):
         assert data["entity"]["switch"][control.translation_key]["name"]
     for control in controls.TIME_CONTROLS:
         assert data["entity"]["time"][control.translation_key]["name"]
+    assert data["entity"]["select"][controls.ZONE_CONTROL.translation_key]["name"]
     assert data["options"]["step"]["init"]["data"]["alerts_enabled"]
 
 print("test_controls OK")
@@ -139,3 +141,51 @@ saved.clear()
 controls.save_option(hass, quiet_entry, const.CONF_QUIET_BYPASS_MAGNITUDE, 6.0)
 assert saved[const.CONF_QUIET_BYPASS_MAGNITUDE] == 6.0
 print("magnitud ignora silencio en controles OK")
+
+# Zona: Select en Controles vinculado con Configurar, sin romper si
+# no hay zonas o la guardada no existe.
+assert controls.ZONE_CONTROL.key == const.CONF_ZONE_ENTITY
+assert controls.zone_options([], "zone.zona_de_aviso_de_terremotos") == [
+    "zone.zona_de_aviso_de_terremotos"]
+assert controls.zone_options(
+    ["zone.casa", "zone.trabajo"], "zone.casa") == ["zone.casa", "zone.trabajo"]
+assert controls.zone_options(["zone.casa"], "zone.borrada") == [
+    "zone.casa", "zone.borrada"]
+saved.clear()
+controls.save_option(hass, quiet_entry, const.CONF_ZONE_ENTITY, "zone.casa")
+assert saved[const.CONF_ZONE_ENTITY] == "zone.casa"
+print("zona en controles OK")
+
+# Multiselecciones: interruptor por elemento <-> lista de Configurar.
+list_entry = types.SimpleNamespace(
+    entry_id="lists",
+    data={const.CONF_SOURCES: ["ign", "emsc", "usgs"]},
+    options={const.CONF_NOTIFY_TARGETS: ["todos"],
+             const.CONF_TTS_TARGETS: ["mobile_app_tablet"],
+             const.CONF_LIGHTS: ["light.salon"]},
+)
+# Fuentes: apagar una la quita; la última no se apaga.
+opts = controls.updated_list_options(list_entry, const.CONF_SOURCES, "usgs", False)
+assert opts[const.CONF_SOURCES] == ["ign", "emsc"]
+one = types.SimpleNamespace(entry_id="one", data={}, options={
+    const.CONF_SOURCES: ["ign"]})
+assert controls.updated_list_options(
+    one, const.CONF_SOURCES, "ign", False)[const.CONF_SOURCES] == ["ign"]
+# Notify/TTS coherentes: TTS on añade notify; notify off quita TTS.
+opts = controls.updated_list_options(
+    list_entry, const.CONF_TTS_TARGETS, "mobile_app_tablet", True)
+assert "mobile_app_tablet" in opts[const.CONF_NOTIFY_TARGETS]
+assert "todos" in opts[const.CONF_NOTIFY_TARGETS]
+opts = controls.updated_list_options(
+    list_entry, const.CONF_NOTIFY_TARGETS, "mobile_app_tablet", False)
+assert opts[const.CONF_TTS_TARGETS] == []
+# Luces: toggle sin duplicados y conservando el resto.
+opts = controls.updated_list_options(list_entry, const.CONF_LIGHTS, "light.salon", True)
+assert opts[const.CONF_LIGHTS] == ["light.salon"]
+opts = controls.updated_list_options(list_entry, const.CONF_LIGHTS, "light.salon", False)
+assert opts[const.CONF_LIGHTS] == []
+assert controls.MANY_ITEMS == 8
+assert set(controls.LIST_CONTROLS) == {
+    const.CONF_SOURCES, const.CONF_NOTIFY_TARGETS,
+    const.CONF_TTS_TARGETS, const.CONF_LIGHTS}
+print("multiselecciones en controles OK")

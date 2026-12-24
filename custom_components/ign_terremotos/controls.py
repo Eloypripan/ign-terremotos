@@ -4,9 +4,10 @@ Los ajustes de un solo valor (números, interruptores y horas) viven
 como entidades en la sección Controles del dispositivo, además de
 en Configurar: cada uno guarda en su misma clave de las opciones de
 la entrada, así que cambiarlo en un sitio se refleja en el otro y se
-aplica al momento, sin reiniciar Home Assistant. Los destinos
-notify/TTS y las luces son multiselección y siguen solo en
-Configurar.
+aplica al momento, sin reiniciar Home Assistant. Las
+multiselecciones (fuentes, destinos notify/TTS y luces) van en
+Controles como un interruptor por elemento, sincronizados con las
+listas de Configurar.
 
 Hay dos magnitudes mínimas SEPARADAS, cada una en ambos sitios:
 «para pintar» (sensores/mapa) y «para avisar» (avisos). No se
@@ -24,12 +25,18 @@ from .const import (
     CONF_ALERTS_ENABLED,
     CONF_LIGHT_SECONDS,
     CONF_MIN_MAGNITUDE,
+    CONF_LIGHTS,
+    CONF_NOTIFY_TARGETS,
     CONF_PERSISTENT_NOTIFICATION,
     CONF_QUIET_BYPASS_MAGNITUDE,
     CONF_QUIET_ENABLED,
     CONF_QUIET_END,
     CONF_QUIET_START,
+    CONF_SCAN_SECONDS,
+    CONF_SOURCES,
     CONF_TTS_REPETITIONS,
+    CONF_TTS_TARGETS,
+    CONF_ZONE_ENTITY,
     DEFAULT_ALERT_MIN_MAGNITUDE,
     DEFAULT_ALERT_RADIUS_KM,
     DEFAULT_LIGHT_SECONDS,
@@ -37,7 +44,10 @@ from .const import (
     DEFAULT_QUIET_BYPASS_MAGNITUDE,
     DEFAULT_QUIET_END,
     DEFAULT_QUIET_START,
+    DEFAULT_SCAN_SECONDS,
+    DEFAULT_SOURCES,
     DEFAULT_TTS_REPETITIONS,
+    DEFAULT_ZONE_ENTITY,
     DOMAIN,
 )
 
@@ -84,6 +94,17 @@ NUMBER_CONTROLS = [
         default=DEFAULT_ALERT_RADIUS_KM,
         unit="km",
         slider=True,
+        integer=True,
+    ),
+    NumberControl(
+        key=CONF_SCAN_SECONDS,
+        translation_key="intervalo_consulta",
+        icon="mdi:timer-outline",
+        minimum=30,
+        maximum=3600,
+        step=1,
+        default=DEFAULT_SCAN_SECONDS,
+        unit="s",
         integer=True,
     ),
     NumberControl(
@@ -188,6 +209,37 @@ TIME_CONTROLS = [
 ]
 
 
+@dataclass(frozen=True)
+class SelectControl:
+    """Un selector de Controles ligado a una opción (la zona)."""
+
+    key: str
+    translation_key: str
+    icon: str
+    default: str
+
+
+ZONE_CONTROL = SelectControl(
+    key=CONF_ZONE_ENTITY,
+    translation_key="zona_aviso",
+    icon="mdi:map-marker-radius",
+    default=DEFAULT_ZONE_ENTITY,
+)
+
+
+def zone_options(existing, current) -> list[str]:
+    """Opciones del selector de zona, sin romper si falta la guardada.
+
+    Las zone.* existentes, ordenadas; si la guardada ya no existe se
+    incluye igualmente para que el control la siga mostrando (y se
+    pueda cambiar por una existente) en vez de quedar en blanco.
+    """
+    options = sorted({str(e) for e in (existing or []) if e})
+    if current and str(current) not in options:
+        options.append(str(current))
+    return options
+
+
 def parse_option_time(value, default: str) -> time:
     """Hora guardada ('HH:MM[:SS]' o time) como datetime.time."""
     for candidate in (value, default):
@@ -208,6 +260,73 @@ def parse_option_time(value, default: str) -> time:
 def format_option_time(value: time) -> str:
     """Hora como 'HH:MM:SS', el formato de Configurar (TimeSelector)."""
     return value.strftime("%H:%M:%S")
+
+
+# Multiselecciones en Controles: un interruptor por elemento,
+# sincronizado con la lista de la misma opción en Configurar.
+LIST_CONTROLS = {
+    # clave en options -> (prefijo unique_id/nombre, icono)
+    CONF_SOURCES: ("fuente", "mdi:earth"),
+    CONF_NOTIFY_TARGETS: ("notificar", "mdi:bell-outline"),
+    CONF_TTS_TARGETS: ("tts", "mdi:account-voice"),
+    CONF_LIGHTS: ("luz", "mdi:lightbulb-outline"),
+}
+# Si un grupo tiene más elementos que esto, sus interruptores se
+# crean deshabilitados en el registro para no inundar Controles
+# (se habilitan desde la ficha de la entidad en HA).
+MANY_ITEMS = 8
+
+
+def list_option_value(entry, key, default=None) -> list:
+    """Lista actual de una opción multiselección (options manda)."""
+    value = entry.options.get(key, entry.data.get(key, default or []))
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return list(value)
+
+
+def toggled_list(values, item, on: bool) -> list:
+    """Lista con un elemento añadido/retirado, sin duplicados."""
+    result = [v for v in (values or []) if v != item]
+    if on:
+        result.append(item)
+    return result
+
+
+def updated_list_options(entry, key, item, on: bool) -> dict:
+    """Opciones con un elemento de una lista encendido/apagado.
+
+    Coherencia notify/TTS: encender TTS de un destino lo añade
+    también a destinos notify; apagar un destino notify lo retira
+    también de TTS (TTS es subconjunto). Fuentes: no se apaga la
+    última que quede.
+    """
+    options = dict(entry.options)
+    current = list_option_value(entry, key, DEFAULT_SOURCES if key == CONF_SOURCES else [])
+    if key == CONF_SOURCES and not on and current == [item]:
+        options[key] = current
+        return options
+    options[key] = toggled_list(current, item, on)
+    if key == CONF_TTS_TARGETS and on:
+        options[CONF_NOTIFY_TARGETS] = toggled_list(
+            list_option_value(entry, CONF_NOTIFY_TARGETS), item, True
+        )
+    if key == CONF_NOTIFY_TARGETS and not on:
+        options[CONF_TTS_TARGETS] = toggled_list(
+            list_option_value(entry, CONF_TTS_TARGETS), item, False
+        )
+    return options
+
+
+def save_list_option(hass, entry, key, item, on: bool) -> None:
+    """Guarda un interruptor de lista sin recargar la entrada."""
+    data = hass.data.setdefault(DOMAIN, {})
+    data.setdefault(CONTROL_UPDATE_MARKER, set()).add(entry.entry_id)
+    hass.config_entries.async_update_entry(
+        entry, options=updated_list_options(entry, key, item, on)
+    )
 
 
 def option_value(entry, key, default):

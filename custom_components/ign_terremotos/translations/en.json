@@ -90,6 +90,9 @@
       },
       "magnitud_ignora_silencio": {
         "name": "Magnitude that ignores quiet hours"
+      },
+      "intervalo_consulta": {
+        "name": "Polling interval"
       }
     },
     "switch": {
@@ -109,6 +112,11 @@
       },
       "silencio_hasta": {
         "name": "Quiet until"
+      }
+    },
+    "select": {
+      "zona_aviso": {
+        "name": "Alert zone"
       }
     }
   }

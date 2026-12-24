@@ -171,16 +171,24 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
 Opcional y desactivado por defecto: sin destinos ni luces elegidos no
 se avisa a nadie. Está en **varios sitios vinculados**: en
 **Configurar**, junto a la zona, y en los **Controles del
-dispositivo** (radio de aviso, magnitud mínima para pintar,
-magnitud mínima para avisar, magnitud que ignora el silencio,
-repeticiones TTS, segundos de parpadeo de luces, interruptor general
-de avisos, aviso persistente, horario de silencio y silencio
-desde/hasta). Ambos leen y
-guardan las mismas opciones: cambiar un control se refleja en
+dispositivo**: **todos los ajustes están en ambos sitios** (zona de
+aviso como selector, radio de aviso, intervalo de consulta en
+segundos, magnitud mínima para pintar, magnitud mínima para avisar,
+magnitud que ignora el silencio, repeticiones TTS, segundos de
+parpadeo de luces, interruptor general de avisos, aviso persistente,
+horario de silencio y silencio desde/hasta, y las multiselecciones
+como un interruptor por elemento: fuentes IGN/EMSC/USGS, un
+«Notificar a …» y un «TTS a …» por cada servicio/grupo notify
+existente, y un «Luz de aviso …» por cada luz existente). Ambos leen
+y guardan las mismas opciones: cambiar un control se refleja en
 Configurar y cambiar en Configurar se refleja en los controles tras
 recargar la entrada; cambiar un control se aplica al momento, sin
-reiniciar Home Assistant. Los destinos notify/TTS y las luces
-elegidas son multiselección y siguen solo en Configurar. El
+reiniciar Home Assistant (el intervalo nuevo también). Encender el
+TTS de un destino lo añade también a destinos notify, y apagar un
+destino lo retira de TTS; la última fuente no se puede apagar. Si un
+grupo tiene muchos elementos (más de 8 destinos o luces), sus
+interruptores se crean **deshabilitados en el registro** para no
+inundar Controles: se habilitan desde la ficha de cada entidad. El
 interruptor general apagado bloquea todos los avisos (también la
 prueba); encendido sin destinos ni luces sigue sin avisar a nadie.
 

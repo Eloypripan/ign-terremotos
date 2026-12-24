@@ -90,6 +90,9 @@
       },
       "magnitud_ignora_silencio": {
         "name": "Magnitud que ignora el silencio"
+      },
+      "intervalo_consulta": {
+        "name": "Intervalo de consulta"
       }
     },
     "switch": {
@@ -109,6 +112,11 @@
       },
       "silencio_hasta": {
         "name": "Silencio hasta"
+      }
+    },
+    "select": {
+      "zona_aviso": {
+        "name": "Zona de aviso"
       }
     }
   }

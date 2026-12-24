@@ -22,6 +22,7 @@ PLATFORMS = [
     Platform.NUMBER,
     Platform.SWITCH,
     Platform.TIME,
+    Platform.SELECT,
 ]
 CARD_URL = "/ign_terremotos/ign-terremotos-map-card.js"
 
@@ -89,6 +90,7 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if consume_control_update(hass, entry.entry_id):
         coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
         if coordinator is not None:
+            coordinator.apply_scan_interval()
             await coordinator.async_request_refresh()
         return
     await hass.config_entries.async_reload(entry.entry_id)

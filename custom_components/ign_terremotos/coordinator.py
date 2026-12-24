@@ -79,6 +79,18 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
             update_interval=timedelta(seconds=max(30, int(seconds))),
         )
 
+    def apply_scan_interval(self) -> None:
+        """Relee el intervalo (segundos) tras cambiarlo en Controles."""
+        seconds = self.entry.options.get(
+            CONF_SCAN_SECONDS,
+            self.entry.data.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS),
+        )
+        try:
+            seconds = int(seconds)
+        except (TypeError, ValueError):
+            seconds = DEFAULT_SCAN_SECONDS
+        self.update_interval = timedelta(seconds=max(30, seconds))
+
     @property
     def zone_entity(self) -> str:
         return self.entry.options.get(
