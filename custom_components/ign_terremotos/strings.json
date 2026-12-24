@@ -9,6 +9,7 @@
         "description": "IGN earthquakes from several real-time sources (IGN, EMSC, USGS), deduplicated, with entities calculated against a zone.",
         "data": {
           "zone_entity": "Alert zone",
+          "alert_radius_km": "Alert radius",
           "sources": "Sources (real-time)",
           "min_magnitude": "Minimum magnitude",
           "scan_seconds": "Polling interval (seconds)"
@@ -23,6 +24,7 @@
         "description": "No pause between alerts: every aftershock alerts. With no targets and no lights, nobody is alerted. TTS only makes sense on phones (companion app) or groups made only of phones. Quiet hours are off by default and are ignored above the magnitude threshold.",
         "data": {
           "zone_entity": "Alert zone",
+          "alert_radius_km": "Alert radius",
           "sources": "Sources (real-time)",
           "min_magnitude": "Minimum magnitude",
           "scan_seconds": "Polling interval (seconds)",

@@ -25,6 +25,7 @@ from .api import (
 )
 from .const import (
     ALL_SOURCES,
+    CONF_ALERT_RADIUS_KM,
     CONF_MIN_MAGNITUDE,
     CONF_SOURCES,
     DEFAULT_SOURCES,
@@ -101,16 +102,33 @@ class IgnCoordinator(DataUpdateCoordinator[IgnData]):
             )
         )
 
+    @property
+    def alert_radius_km(self) -> float | None:
+        """Radio de aviso configurado (km), o None si no se ha fijado."""
+        value = self.entry.options.get(
+            CONF_ALERT_RADIUS_KM, self.entry.data.get(CONF_ALERT_RADIUS_KM)
+        )
+        try:
+            return float(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
     def _zone_geometry(self) -> tuple[float, float, float] | None:
+        """Centro de la zona + radio de aviso efectivo.
+
+        El radio configurado en Configurar manda sobre el de la zona HA
+        (la zona no se modifica); sin configurar, el de la zona.
+        """
         state = self.hass.states.get(self.zone_entity)
         if state is None:
             return None
         try:
             latitude = float(state.attributes["latitude"])
             longitude = float(state.attributes["longitude"])
-            radius_km = float(state.attributes["radius"]) / 1000
+            zone_radius_km = float(state.attributes["radius"]) / 1000
         except (KeyError, TypeError, ValueError):
             return None
+        radius_km = self.alert_radius_km or zone_radius_km
         return latitude, longitude, radius_km
 
     async def _async_fetch_all(self, geometry) -> list[Earthquake]:

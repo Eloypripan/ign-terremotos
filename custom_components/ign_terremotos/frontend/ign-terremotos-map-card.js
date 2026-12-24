@@ -75,7 +75,7 @@ class IgnTerremotosMapCard extends HTMLElement {
     const state = this._hass.states[this._config.entity];
     const eventos = state?.attributes?.eventos || [];
     const zone = this._hass.states[this._config.zone_entity];
-    const key = JSON.stringify([eventos.map((e) => [e.event_id, e.magnitude]), zone?.attributes]);
+    const key = JSON.stringify([eventos.map((e) => [e.event_id, e.magnitude]), zone?.attributes, state?.attributes?.zone_radius_km]);
     if (key === this._lastKey && this._map) return;
     this._lastKey = key;
     const L = await loadLeaflet();
@@ -96,11 +96,16 @@ class IgnTerremotosMapCard extends HTMLElement {
     this._layer.clearLayers();
     const bounds = [];
     const za = zone?.attributes;
-    if (za?.latitude != null && za?.longitude != null && za?.radius) {
+    // Radio de aviso efectivo: el configurado en la integración
+    // (atributo zone_radius_km del sensor) manda sobre el de la zona.
+    const alertRadiusM = state?.attributes?.zone_radius_km
+      ? state.attributes.zone_radius_km * 1000
+      : za?.radius;
+    if (za?.latitude != null && za?.longitude != null && alertRadiusM) {
       L.circle([za.latitude, za.longitude], {
-        radius: za.radius, color: "#1e88e5", weight: 2, dashArray: "8 6",
+        radius: alertRadiusM, color: "#1e88e5", weight: 2, dashArray: "8 6",
         fillColor: "#1e88e5", fillOpacity: 0.06,
-      }).bindPopup(`Zona de aviso: ${Math.round(za.radius / 1000)} km`).addTo(this._layer);
+      }).bindPopup(`Zona de aviso: ${Math.round(alertRadiusM / 1000)} km`).addTo(this._layer);
       bounds.push([za.latitude, za.longitude]);
     }
     for (const e of eventos) {

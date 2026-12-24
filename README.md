@@ -94,8 +94,9 @@ instala «IGN Terremotos» y reinicia Home Assistant.
    «IGN Terremotos».
 4. Elige la zona, la magnitud mínima y el intervalo de consulta.
 
-La zona se lee en cada actualización: si cambias su centro o radio en el
-mapa, las entidades lo siguen sin reconfigurar.
+El centro de la zona se lee en cada actualización. El radio de aviso
+se fija en **Configurar** (deslizador en km) y manda sobre el radio de
+la zona sin modificarla.
 
 Las coordenadas van en atributos `latitud`/`longitud` (no
 `latitude`/`longitude`) para que el panel Mapa no pinte estas entidades
@@ -146,12 +147,18 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
 ## Zona de aviso y notificaciones
 
 - Qué zona se usa: Ajustes → Dispositivos y servicios → IGN
-  Terremotos → **Configurar**. Ahí se eligen la zona, la magnitud
-  mínima y el intervalo de consulta en segundos (60 por defecto).
-- El círculo (centro y radio): Ajustes → Áreas, etiquetas y zonas →
-  Zonas → «Zona de aviso de terremotos». Mueve el centro en el mapa y
-  ajusta el radio; la integración lo lee en cada consulta, sin
-  reconfigurar. El mismo círculo se pinta en azul en el mapa incluido.
+  Terremotos → **Configurar**. Ahí se eligen la zona, el **radio de
+  aviso (km, deslizador)**, la magnitud mínima, las fuentes, el
+  intervalo de consulta en segundos (60 por defecto) y todo el
+  sistema de avisos (notificaciones, TTS, luces, silencio).
+- El radio de aviso manda sobre el radio de la zona de HA para los
+  eventos en zona, los avisos, el atributo `zone_radius_km` y el
+  círculo azul del mapa incluido, **sin cambiar la zona de HA** (ni
+  otras automatizaciones que la usen). Por defecto sale el radio
+  actual de tu zona (80 km si la zona aún no existe); sin fijarlo, se
+  sigue usando el de la zona.
+- El centro del círculo es el de la zona: Ajustes → Áreas, etiquetas
+  y zonas → Zonas → «Zona de aviso de terremotos».
 - Si la zona configurada no existe, la integración la crea al arrancar:
   «Zona de aviso de terremotos», pasiva, centrada en la ubicación de
   Home Assistant y con radio de 80 km. Después puedes moverla o

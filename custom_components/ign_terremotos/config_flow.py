@@ -9,6 +9,7 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_ALERT_MIN_MAGNITUDE,
+    CONF_ALERT_RADIUS_KM,
     CONF_LIGHT_SECONDS,
     CONF_LIGHTS,
     CONF_MIN_MAGNITUDE,
@@ -25,6 +26,7 @@ from .const import (
     CONF_TTS_TARGETS,
     CONF_ZONE_ENTITY,
     DEFAULT_ALERT_MIN_MAGNITUDE,
+    DEFAULT_ALERT_RADIUS_KM,
     DEFAULT_LIGHT_SECONDS,
     DEFAULT_MIN_MAGNITUDE,
     DEFAULT_QUIET_BYPASS_MAGNITUDE,
@@ -37,27 +39,65 @@ from .const import (
 )
 
 
-def _number(minimum, maximum, step):
+def _as_list(value) -> list:
+    """Defaults de multiselección siempre list (JSON), nunca set/tuple."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (set, frozenset)):
+        return sorted(value)
+    return list(value)
+
+
+def _number(minimum, maximum, step, slider=False, unit=None):
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
-            min=minimum, max=maximum, step=step, mode=selector.NumberSelectorMode.BOX
+            min=minimum,
+            max=maximum,
+            step=step,
+            mode=(
+                selector.NumberSelectorMode.SLIDER
+                if slider
+                else selector.NumberSelectorMode.BOX
+            ),
+            unit_of_measurement=unit,
         )
     )
 
 
-def _base_schema(defaults: dict) -> dict:
+def _zone_radius_km(hass, defaults) -> float:
+    """Radio actual de la zona elegida, para el valor por defecto."""
+    if hass is not None:
+        zone = defaults.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY)
+        state = hass.states.get(zone)
+        if state is not None:
+            try:
+                return round(float(state.attributes["radius"]) / 1000)
+            except (KeyError, TypeError, ValueError):
+                pass
+    return DEFAULT_ALERT_RADIUS_KM
+
+
+def _base_schema(defaults: dict, hass=None) -> dict:
     return {
         vol.Required(
             CONF_ZONE_ENTITY,
             default=defaults.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY),
         ): selector.EntitySelector(selector.EntitySelectorConfig(domain="zone")),
         vol.Required(
+            CONF_ALERT_RADIUS_KM,
+            default=defaults.get(
+                CONF_ALERT_RADIUS_KM, _zone_radius_km(hass, defaults)
+            ),
+        ): _number(5, 500, 1, slider=True, unit="km"),
+        vol.Required(
             CONF_MIN_MAGNITUDE,
             default=defaults.get(CONF_MIN_MAGNITUDE, DEFAULT_MIN_MAGNITUDE),
         ): _number(0, 10, 0.1),
         vol.Required(
             CONF_SOURCES,
-            default=defaults.get(CONF_SOURCES, DEFAULT_SOURCES),
+            default=_as_list(defaults.get(CONF_SOURCES, DEFAULT_SOURCES)),
         ): selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=[
@@ -73,8 +113,6 @@ def _base_schema(defaults: dict) -> dict:
         ),
         vol.Required(
             CONF_SCAN_SECONDS,
-    CONF_SOURCES,
-    DEFAULT_SOURCES,
             default=defaults.get(CONF_SCAN_SECONDS, DEFAULT_SCAN_SECONDS),
         ): _number(30, 3600, 1),
     }
@@ -96,15 +134,15 @@ def _notify_selector(hass: HomeAssistant | None):
 
 
 def _options_schema(hass: HomeAssistant | None, defaults: dict) -> vol.Schema:
-    schema = _base_schema(defaults)
+    schema = _base_schema(defaults, hass)
     schema.update(
         {
             # Avisos: sin destinos ni luces, desactivado.
             vol.Optional(
-                CONF_NOTIFY_TARGETS, default=defaults.get(CONF_NOTIFY_TARGETS, [])
+                CONF_NOTIFY_TARGETS, default=_as_list(defaults.get(CONF_NOTIFY_TARGETS, []))
             ): _notify_selector(hass),
             vol.Optional(
-                CONF_TTS_TARGETS, default=defaults.get(CONF_TTS_TARGETS, [])
+                CONF_TTS_TARGETS, default=_as_list(defaults.get(CONF_TTS_TARGETS, []))
             ): _notify_selector(hass),
             vol.Required(
                 CONF_TTS_REPETITIONS,
@@ -121,7 +159,7 @@ def _options_schema(hass: HomeAssistant | None, defaults: dict) -> vol.Schema:
                 default=defaults.get(CONF_PERSISTENT_NOTIFICATION, False),
             ): selector.BooleanSelector(),
             vol.Optional(
-                CONF_LIGHTS, default=defaults.get(CONF_LIGHTS, [])
+                CONF_LIGHTS, default=_as_list(defaults.get(CONF_LIGHTS, []))
             ): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="light", multiple=True)
             ),
@@ -161,7 +199,7 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(title="IGN Terremotos", data=user_input)
         return self.async_show_form(
-            step_id="user", data_schema=vol.Schema(_base_schema({}))
+            step_id="user", data_schema=vol.Schema(_base_schema({}, self.hass))
         )
 
     @staticmethod

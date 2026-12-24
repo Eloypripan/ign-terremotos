@@ -18,6 +18,9 @@ QUERY_MIN_RADIUS_KM = 300
 QUERY_WINDOW_SECONDS = 10 * 24 * 3600
 
 CONF_ZONE_ENTITY = "zone_entity"
+# Radio de aviso en km: manda sobre el radio de la zona HA (que no se
+# toca) para eventos en zona y avisos. Sin configurar, se usa el de la zona.
+CONF_ALERT_RADIUS_KM = "alert_radius_km"
 CONF_MIN_MAGNITUDE = "min_magnitude"
 CONF_SCAN_SECONDS = "scan_seconds"
 
@@ -36,6 +39,7 @@ CONF_QUIET_END = "quiet_end"
 CONF_QUIET_BYPASS_MAGNITUDE = "quiet_bypass_magnitude"
 
 DEFAULT_ZONE_ENTITY = "zone.zona_de_aviso_de_terremotos"
+DEFAULT_ALERT_RADIUS_KM = 80
 DEFAULT_MIN_MAGNITUDE = 2.0
 DEFAULT_SCAN_SECONDS = 60
 
