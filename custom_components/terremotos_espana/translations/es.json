@@ -1,0 +1,123 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Ya está configurada."
+    },
+    "step": {
+      "user": {
+        "title": "Terremotos España",
+        "description": "Terremotos del IGN con entidades y cálculo respecto a una zona.",
+        "data": {
+          "zone_entity": "Zona de aviso",
+          "alert_radius_km": "Radio de aviso",
+          "sources": "Fuentes (tiempo real)",
+          "min_magnitude": "Magnitud mínima para pintar",
+          "scan_seconds": "Intervalo de consulta (segundos)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Terremotos España",
+        "description": "Sin pausa entre avisos: cada réplica avisa. Sin destinos ni luces, no se avisa a nadie. El TTS solo tiene sentido en móviles (app companion) o grupos formados solo por móviles. El silencio viene desactivado y se ignora por encima del umbral de magnitud.",
+        "data": {
+          "zone_entity": "Zona de aviso",
+          "alert_radius_km": "Radio de aviso",
+          "sources": "Fuentes (tiempo real)",
+          "min_magnitude": "Magnitud mínima para pintar",
+          "scan_seconds": "Intervalo de consulta (segundos)",
+          "notify_targets": "Notificar a (dispositivos o grupos notify)",
+          "tts_targets": "Con TTS además (subconjunto de los anteriores)",
+          "tts_repetitions": "Repeticiones del TTS",
+          "alert_min_magnitude": "Magnitud mínima para avisar",
+          "persistent_notification": "Notificación persistente en Home Assistant",
+          "lights": "Luces de aviso",
+          "light_seconds": "Parpadeo de luces (segundos)",
+          "quiet_enabled": "Horario de silencio",
+          "quiet_start": "Silencio desde",
+          "quiet_end": "Silencio hasta",
+          "quiet_bypass_magnitude": "Magnitud que ignora el silencio",
+          "alerts_enabled": "Avisos activados"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "terremoto_en_zona": {
+        "name": "Terremoto en zona"
+      }
+    },
+    "sensor": {
+      "distancia_ultimo": {
+        "name": "Distancia del último terremoto"
+      },
+      "eventos_en_zona": {
+        "name": "Eventos en zona"
+      },
+      "fecha_ultimo": {
+        "name": "Fecha del último terremoto"
+      },
+      "ultimo_en_zona": {
+        "name": "Último terremoto en zona"
+      },
+      "ultimo_terremoto": {
+        "name": "Último terremoto"
+      }
+    },
+    "button": {
+      "probar_aviso": {
+        "name": "Probar aviso"
+      }
+    },
+    "number": {
+      "radio_aviso": {
+        "name": "Radio de aviso"
+      },
+      "magnitud_minima": {
+        "name": "Magnitud mínima para pintar"
+      },
+      "magnitud_minima_aviso": {
+        "name": "Magnitud mínima para avisar"
+      },
+      "repeticiones_tts": {
+        "name": "Repeticiones TTS"
+      },
+      "segundos_parpadeo_luces": {
+        "name": "Segundos parpadeo luces"
+      },
+      "magnitud_ignora_silencio": {
+        "name": "Magnitud que ignora el silencio"
+      },
+      "intervalo_consulta": {
+        "name": "Intervalo de consulta"
+      }
+    },
+    "switch": {
+      "avisos": {
+        "name": "Avisos"
+      },
+      "aviso_persistente": {
+        "name": "Aviso persistente"
+      },
+      "horario_silencio": {
+        "name": "Horario de silencio"
+      }
+    },
+    "time": {
+      "silencio_desde": {
+        "name": "Silencio desde"
+      },
+      "silencio_hasta": {
+        "name": "Silencio hasta"
+      }
+    },
+    "select": {
+      "zona_aviso": {
+        "name": "Zona de aviso"
+      }
+    }
+  }
+}

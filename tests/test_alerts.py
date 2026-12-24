@@ -6,7 +6,7 @@ from datetime import time
 
 path = (
     pathlib.Path(__file__).parents[1]
-    / "custom_components/ign_terremotos/alert_logic.py"
+    / "custom_components/terremotos_espana/alert_logic.py"
 )
 spec = importlib.util.spec_from_file_location("alert_logic", path)
 logic = importlib.util.module_from_spec(spec)

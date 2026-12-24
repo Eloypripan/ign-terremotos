@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eloypripan&repository=terremotos-espana&category=integration)
 
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ign_terremotos)
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=terremotos_espana)
 
 Integración personalizada de Home Assistant que consulta terremotos en
 tiempo real de varias fuentes (IGN, EMSC y USGS), los deduplica entre
@@ -12,10 +12,16 @@ fuentes y crea entidades respecto a una zona de Home Assistant: último
 terremoto, eventos dentro de la zona, mapa propio y avisos opcionales
 por notificación, TTS y luces.
 
-El nombre visible es **Terremotos España** y las entidades se llaman
-«Terremotos …». Por dentro el dominio sigue siendo `ign_terremotos`
-(para no romper instalaciones existentes), así que los `entity_id`
-conservan ese prefijo.
+El nombre visible es **Terremotos España**, las entidades se llaman
+«Terremotos …» y el dominio es `terremotos_espana`.
+
+> **Migración desde `ign_terremotos`**: al cambiar el dominio, Home
+> Assistant trata la integración como nueva. Hay que borrar la entrada
+> antigua de «IGN Terremotos», reiniciar, añadir «Terremotos España» y
+> volver a elegir zona y ajustes; los `entity_id` pasan de
+> `sensor.ign_terremotos_…` a `sensor.terremotos_…`, el evento pasa a
+> `terremotos_espana_nuevo_evento` y la tarjeta a
+> `custom:terremotos-espana-map-card`.
 
 ## Instalación
 
@@ -24,13 +30,13 @@ conservan ese prefijo.
 Añade este repositorio como repositorio personalizado
 (`https://github.com/Eloypripan/terremotos-espana`, categoría
 Integration), instala «Terremotos España» y reinicia Home Assistant.
-Las releases llevan adjunto `ign_terremotos.zip` (`zip_release` en
+Las releases llevan adjunto `terremotos_espana.zip` (`zip_release` en
 `hacs.json`), que es el archivo que se instala y el que cuenta las
 descargas.
 
 ### Manual
 
-1. Copia `custom_components/ign_terremotos` dentro de la carpeta
+1. Copia `custom_components/terremotos_espana` dentro de la carpeta
    `custom_components` de tu configuración de Home Assistant.
 2. Reinicia Home Assistant.
 3. Ajustes → Dispositivos y servicios → Añadir integración →
@@ -86,12 +92,12 @@ Sensores y botón, con nombre visible «Terremotos …» (en inglés,
 
 | Nombre | `entity_id` típico | Qué es |
 |---|---|---|
-| Terremotos Último terremoto | `sensor.ign_terremotos_ultimo_terremoto` | Magnitud (M) del último evento que supera la magnitud para pintar |
-| Terremotos Último terremoto en zona | `sensor.ign_terremotos_ultimo_terremoto_en_zona` | Magnitud del último evento dentro de la zona |
-| Terremotos Distancia del último terremoto | `sensor.ign_terremotos_distancia_del_ultimo_terremoto` | Distancia en km del último evento al centro de la zona |
-| Terremotos Eventos en zona | `sensor.ign_terremotos_eventos_en_zona` | Número de eventos dentro de la zona |
-| Terremotos Fecha del último terremoto | `sensor.ign_terremotos_fecha_del_ultimo_terremoto` | Fecha y hora del último evento |
-| Terremotos Terremoto en zona | `binary_sensor.ign_terremotos_terremoto_en_zona` | Encendido si hay eventos dentro de la zona |
+| Terremotos Último terremoto | `sensor.terremotos_ultimo_terremoto` | Magnitud (M) del último evento que supera la magnitud para pintar |
+| Terremotos Último terremoto en zona | `sensor.terremotos_ultimo_terremoto_en_zona` | Magnitud del último evento dentro de la zona |
+| Terremotos Distancia del último terremoto | `sensor.terremotos_distancia_del_ultimo_terremoto` | Distancia en km del último evento al centro de la zona |
+| Terremotos Eventos en zona | `sensor.terremotos_eventos_en_zona` | Número de eventos dentro de la zona |
+| Terremotos Fecha del último terremoto | `sensor.terremotos_fecha_del_ultimo_terremoto` | Fecha y hora del último evento |
+| Terremotos Terremoto en zona | `binary_sensor.terremotos_terremoto_en_zona` | Encendido si hay eventos dentro de la zona |
 | Terremotos Probar aviso | botón del dispositivo | Envía un aviso de prueba (ver Avisos) |
 
 Los `entity_id` exactos dependen del registro de cada instalación.
@@ -230,7 +236,7 @@ Cuando aparece un evento nuevo dentro de la zona (no en la primera
 consulta tras arrancar, y una sola vez aunque lo publiquen varias
 fuentes), se dispara en el bus de eventos:
 
-`ign_terremotos_nuevo_evento`
+`terremotos_espana_nuevo_evento`
 
 con los atributos del evento (`event_id`, `magnitude`, `place`,
 `latitud`, `longitud`, `occurred_at`, `url`, `source`, `depth_km`)
@@ -248,8 +254,8 @@ integración oficial IGN Sismología. Tras instalar y reiniciar,
 añádela a cualquier vista:
 
 ```yaml
-type: custom:ign-terremotos-map-card
-# entity: sensor.ign_terremotos_ultimo_terremoto  # por defecto
+type: custom:terremotos-espana-map-card
+# entity: sensor.terremotos_ultimo_terremoto  # por defecto
 # zone_entity: zone.zona_de_aviso_de_terremotos  # por defecto
 # zoom: 7
 # height: 70vh

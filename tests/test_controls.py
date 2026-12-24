@@ -5,12 +5,12 @@ import pathlib
 import sys
 import types
 
-root = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos"
-package = types.ModuleType("ign_terremotos")
+root = pathlib.Path(__file__).parents[1] / "custom_components/terremotos_espana"
+package = types.ModuleType("terremotos_espana")
 package.__path__ = [str(root)]
-sys.modules["ign_terremotos"] = package
+sys.modules["terremotos_espana"] = package
 
-from ign_terremotos import const, controls  # noqa: E402
+from terremotos_espana import const, controls  # noqa: E402
 
 # Controles sobre las mismas claves que Configurar.
 assert [c.key for c in controls.NUMBER_CONTROLS] == [

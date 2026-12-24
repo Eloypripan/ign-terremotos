@@ -1,0 +1,123 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Already configured."
+    },
+    "step": {
+      "user": {
+        "title": "Terremotos España",
+        "description": "IGN earthquakes from several real-time sources (IGN, EMSC, USGS), deduplicated, with entities calculated against a zone.",
+        "data": {
+          "zone_entity": "Alert zone",
+          "alert_radius_km": "Alert radius",
+          "sources": "Sources (real-time)",
+          "min_magnitude": "Minimum magnitude to display",
+          "scan_seconds": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Terremotos España",
+        "description": "No pause between alerts: every aftershock alerts. With no targets and no lights, nobody is alerted. TTS only makes sense on phones (companion app) or groups made only of phones. Quiet hours are off by default and are ignored above the magnitude threshold.",
+        "data": {
+          "zone_entity": "Alert zone",
+          "alert_radius_km": "Alert radius",
+          "sources": "Sources (real-time)",
+          "min_magnitude": "Minimum magnitude to display",
+          "scan_seconds": "Polling interval (seconds)",
+          "notify_targets": "Notify (devices or notify groups)",
+          "tts_targets": "Also speak TTS (subset of the above)",
+          "tts_repetitions": "TTS repetitions",
+          "alert_min_magnitude": "Minimum magnitude to alert",
+          "persistent_notification": "Persistent notification in Home Assistant",
+          "lights": "Alert lights",
+          "light_seconds": "Light flashing (seconds)",
+          "quiet_enabled": "Quiet hours",
+          "quiet_start": "Quiet from",
+          "quiet_end": "Quiet until",
+          "quiet_bypass_magnitude": "Magnitude that ignores quiet hours",
+          "alerts_enabled": "Alerts enabled"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "terremoto_en_zona": {
+        "name": "Earthquake in zone"
+      }
+    },
+    "sensor": {
+      "distancia_ultimo": {
+        "name": "Distance of latest earthquake"
+      },
+      "eventos_en_zona": {
+        "name": "Events in zone"
+      },
+      "fecha_ultimo": {
+        "name": "Date of latest earthquake"
+      },
+      "ultimo_en_zona": {
+        "name": "Latest earthquake in zone"
+      },
+      "ultimo_terremoto": {
+        "name": "Latest earthquake"
+      }
+    },
+    "button": {
+      "probar_aviso": {
+        "name": "Test alert"
+      }
+    },
+    "number": {
+      "radio_aviso": {
+        "name": "Alert radius"
+      },
+      "magnitud_minima": {
+        "name": "Minimum magnitude to display"
+      },
+      "magnitud_minima_aviso": {
+        "name": "Minimum magnitude to alert"
+      },
+      "repeticiones_tts": {
+        "name": "TTS repetitions"
+      },
+      "segundos_parpadeo_luces": {
+        "name": "Light flashing seconds"
+      },
+      "magnitud_ignora_silencio": {
+        "name": "Magnitude that ignores quiet hours"
+      },
+      "intervalo_consulta": {
+        "name": "Polling interval"
+      }
+    },
+    "switch": {
+      "avisos": {
+        "name": "Alerts"
+      },
+      "aviso_persistente": {
+        "name": "Persistent alert"
+      },
+      "horario_silencio": {
+        "name": "Quiet hours"
+      }
+    },
+    "time": {
+      "silencio_desde": {
+        "name": "Quiet from"
+      },
+      "silencio_hasta": {
+        "name": "Quiet until"
+      }
+    },
+    "select": {
+      "zona_aviso": {
+        "name": "Alert zone"
+      }
+    }
+  }
+}

@@ -71,11 +71,11 @@ sys.modules.update({
     "homeassistant.helpers.selector": selector,
 })
 
-root = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos"
-package = types.ModuleType("ign_terremotos")
+root = pathlib.Path(__file__).parents[1] / "custom_components/terremotos_espana"
+package = types.ModuleType("terremotos_espana")
 package.__path__ = [str(root)]
-sys.modules["ign_terremotos"] = package
-flow = importlib.import_module("ign_terremotos.config_flow")
+sys.modules["terremotos_espana"] = package
+flow = importlib.import_module("terremotos_espana.config_flow")
 
 # Defaults tal cual podrían venir guardados: sets y tuplas incluidos.
 defaults = {

@@ -34,16 +34,16 @@ sys.modules.update({
     "homeassistant.helpers.update_coordinator": update_coordinator,
 })
 
-root = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos"
-package = types.ModuleType("ign_terremotos")
+root = pathlib.Path(__file__).parents[1] / "custom_components/terremotos_espana"
+package = types.ModuleType("terremotos_espana")
 package.__path__ = [str(root)]
-sys.modules["ign_terremotos"] = package
+sys.modules["terremotos_espana"] = package
 # Evitar importar el coordinador real (aiohttp, alertas...).
-coordinator_stub = types.ModuleType("ign_terremotos.coordinator")
-coordinator_stub.IgnCoordinator = object
-sys.modules["ign_terremotos.coordinator"] = coordinator_stub
+coordinator_stub = types.ModuleType("terremotos_espana.coordinator")
+coordinator_stub.TerremotosEspanaCoordinator = object
+sys.modules["terremotos_espana.coordinator"] = coordinator_stub
 
-entity = importlib.import_module("ign_terremotos.entity")
+entity = importlib.import_module("terremotos_espana.entity")
 
 
 def device(name, identifiers, name_by_user=None):
@@ -55,7 +55,7 @@ def device(name, identifiers, name_by_user=None):
 # Caso real de Eloy: dispositivo Marketplace + el propio.
 devices = [
     device("Terremotos España", {("marketplace", "1507575764")}),
-    device("Terremotos España", {("ign_terremotos", "abc123")}),
+    device("Terremotos España", {("terremotos_espana", "abc123")}),
     device("Otra cosa", {("marketplace", "999")}),
 ]
 assert entity.store_identifiers(devices) == {("marketplace", "1507575764")}
@@ -92,7 +92,7 @@ coordinator = types.SimpleNamespace(
 )
 info = entity._device_info(coordinator)
 assert info["identifiers"] == {
-    ("ign_terremotos", "abc123"),
+    ("terremotos_espana", "abc123"),
     ("marketplace", "1507575764"),
 }, info
 assert info["manufacturer"] == "Eloypripan"
@@ -102,7 +102,7 @@ assert info["name"] == "Terremotos España"
 # Sin registro accesible: solo el identifier propio, sin romper.
 coordinator.hass = None
 info = entity._device_info(coordinator)
-assert info["identifiers"] == {("ign_terremotos", "abc123")}, info
+assert info["identifiers"] == {("terremotos_espana", "abc123")}, info
 
 assert entity.entity_name("ultimo_terremoto", "es") == "Terremotos Último terremoto"
 assert entity.entity_name("radio_aviso", "es") == "Radio de aviso"

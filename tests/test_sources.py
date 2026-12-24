@@ -7,20 +7,20 @@ import types
 from datetime import datetime, timedelta, timezone
 
 sys.modules.setdefault("aiohttp", types.ModuleType("aiohttp"))
-package = types.ModuleType("ign_terremotos")
+package = types.ModuleType("terremotos_espana")
 package.__path__ = []
-sys.modules["ign_terremotos"] = package
-const = types.ModuleType("ign_terremotos.const")
+sys.modules["terremotos_espana"] = package
+const = types.ModuleType("terremotos_espana.const")
 const.FEED_URL = "https://example.invalid/feed.xml"
 const.EMSC_URL = "https://example.invalid/emsc"
 const.USGS_URL = "https://example.invalid/usgs"
 const.QUERY_WINDOW_SECONDS = 864000
-sys.modules["ign_terremotos.const"] = const
+sys.modules["terremotos_espana.const"] = const
 
-path = pathlib.Path(__file__).parents[1] / "custom_components/ign_terremotos/api.py"
-spec = importlib.util.spec_from_file_location("ign_terremotos.api", path)
+path = pathlib.Path(__file__).parents[1] / "custom_components/terremotos_espana/api.py"
+spec = importlib.util.spec_from_file_location("terremotos_espana.api", path)
 api = importlib.util.module_from_spec(spec)
-sys.modules["ign_terremotos.api"] = api
+sys.modules["terremotos_espana.api"] = api
 spec.loader.exec_module(api)
 
 EMSC = {
