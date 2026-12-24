@@ -54,6 +54,64 @@ def _device_info(coordinator: IgnCoordinator) -> DeviceInfo:
         model="Seismology",
     )
 
+# Nombre mostrado de cada entidad. La integración/dispositivo es
+# «Terremotos España», pero las entidades llevan solo «Terremotos»
+# delante (sensores/botón) o su nombre claro sin prefijo (controles).
+# Por eso has_entity_name es False: con True, HA antepondría el
+# nombre completo del dispositivo («Terremotos España ...»).
+_ENTITY_NAMES = {
+    "es": {
+        "ultimo_terremoto": "Terremotos Último terremoto",
+        "ultimo_en_zona": "Terremotos Último terremoto en zona",
+        "distancia_ultimo": "Terremotos Distancia del último terremoto",
+        "eventos_en_zona": "Terremotos Eventos en zona",
+        "fecha_ultimo": "Terremotos Fecha del último terremoto",
+        "terremoto_en_zona": "Terremotos Terremoto en zona",
+        "probar_aviso": "Terremotos Probar aviso",
+        "radio_aviso": "Radio de aviso",
+        "magnitud_minima": "Magnitud mínima para pintar",
+        "magnitud_minima_aviso": "Magnitud mínima para avisar",
+        "repeticiones_tts": "Repeticiones TTS",
+        "segundos_parpadeo_luces": "Segundos parpadeo luces",
+        "magnitud_ignora_silencio": "Magnitud que ignora el silencio",
+        "intervalo_consulta": "Intervalo de consulta",
+        "avisos": "Avisos",
+        "aviso_persistente": "Aviso persistente",
+        "horario_silencio": "Horario de silencio",
+        "silencio_desde": "Silencio desde",
+        "silencio_hasta": "Silencio hasta",
+        "zona_aviso": "Zona de aviso",
+    },
+    "en": {
+        "ultimo_terremoto": "Earthquakes Latest earthquake",
+        "ultimo_en_zona": "Earthquakes Latest earthquake in zone",
+        "distancia_ultimo": "Earthquakes Distance of latest earthquake",
+        "eventos_en_zona": "Earthquakes Events in zone",
+        "fecha_ultimo": "Earthquakes Date of latest earthquake",
+        "terremoto_en_zona": "Earthquakes Earthquake in zone",
+        "probar_aviso": "Earthquakes Test alert",
+        "radio_aviso": "Alert radius",
+        "magnitud_minima": "Minimum magnitude to display",
+        "magnitud_minima_aviso": "Minimum magnitude to alert",
+        "repeticiones_tts": "TTS repetitions",
+        "segundos_parpadeo_luces": "Light flashing seconds",
+        "magnitud_ignora_silencio": "Magnitude that ignores quiet hours",
+        "intervalo_consulta": "Polling interval",
+        "avisos": "Alerts",
+        "aviso_persistente": "Persistent alert",
+        "horario_silencio": "Quiet hours",
+        "silencio_desde": "Quiet from",
+        "silencio_hasta": "Quiet until",
+        "zona_aviso": "Alert zone",
+    },
+}
+
+
+def entity_name(key: str, language: str | None) -> str | None:
+    """Nombre mostrado para una clave, según idioma de HA."""
+    lang = "es" if (language or "").lower().startswith("es") else "en"
+    return _ENTITY_NAMES[lang].get(key)
+
 
 class IgnEntity(CoordinatorEntity[IgnCoordinator]):
     """Base común con dispositivo único.
@@ -63,9 +121,17 @@ class IgnEntity(CoordinatorEntity[IgnCoordinator]):
     entidades de la integración y las de actualización/beta.
     """
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
 
     def __init__(self, coordinator: IgnCoordinator, key: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{key}"
         self._attr_device_info = _device_info(coordinator)
+        language = getattr(
+            getattr(getattr(coordinator, "hass", None), "config", None),
+            "language",
+            None,
+        )
+        name = entity_name(key, language)
+        if name is not None:
+            self._attr_name = name

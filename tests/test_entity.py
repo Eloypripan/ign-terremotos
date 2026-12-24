@@ -104,4 +104,8 @@ coordinator.hass = None
 info = entity._device_info(coordinator)
 assert info["identifiers"] == {("ign_terremotos", "abc123")}, info
 
+assert entity.entity_name("ultimo_terremoto", "es") == "Terremotos Último terremoto"
+assert entity.entity_name("radio_aviso", "es") == "Radio de aviso"
+assert "España" not in entity.entity_name("ultimo_terremoto", "es")
+assert "IGN" not in entity.entity_name("ultimo_terremoto", "es")
 print("entity OK", info)
