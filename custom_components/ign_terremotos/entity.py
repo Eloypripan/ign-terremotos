@@ -40,7 +40,9 @@ def _device_info(coordinator: IgnCoordinator) -> DeviceInfo:
     identifiers = {(DOMAIN, coordinator.entry.entry_id)}
     try:
         registry = dr.async_get(coordinator.hass)
-        identifiers |= store_identifiers(registry.devices.values())
+        # Iterar devices devuelve las entradas; usarlo como mapping
+        # (.values()/.get()) está deprecado en HA 2026.12.
+        identifiers |= store_identifiers(registry.devices)
     except Exception:  # noqa: BLE001 - sin registro, como hasta ahora
         pass
     return DeviceInfo(

@@ -70,9 +70,17 @@ assert entity.store_identifiers(devices[1:]) == set()
 assert entity.store_identifiers([]) == set()
 
 # DeviceInfo completo: ambos identifiers, Seismology manda.
-registry = types.SimpleNamespace(
-    devices={str(i): d for i, d in enumerate(devices)}
-)
+# Como en HA 2026.12: iterar devices da las entradas y usarlo como
+# mapping (.values()) está deprecado; si el código vuelve a eso, peta.
+class _Devices:
+    def __iter__(self):
+        return iter(devices)
+
+    def values(self):
+        raise AssertionError("devices.values() está deprecado")
+
+
+registry = types.SimpleNamespace(devices=_Devices())
 coordinator = types.SimpleNamespace(
     entry=types.SimpleNamespace(entry_id="abc123"),
     hass=types.SimpleNamespace(registry=registry),
