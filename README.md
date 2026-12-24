@@ -8,8 +8,7 @@
 
 Integración personalizada de Home Assistant que consulta varias fuentes
 de terremotos en tiempo real y crea entidades calculadas respecto a una
-zona de Home Assistant.
-
+zona
 ## Fuentes
 
 Elegibles en **Configurar** (por defecto las tres activas):
