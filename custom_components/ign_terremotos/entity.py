@@ -49,7 +49,7 @@ def _device_info(coordinator: IgnCoordinator) -> DeviceInfo:
         identifiers=identifiers,
         name="IGN Terremotos",
         manufacturer="Eloypripan",
-        model="Integration",
+        model="Seismology",
     )
 
 

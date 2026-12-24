@@ -69,7 +69,7 @@ assert entity.store_identifiers(
 assert entity.store_identifiers(devices[1:]) == set()
 assert entity.store_identifiers([]) == set()
 
-# DeviceInfo completo: ambos identifiers, Integration manda.
+# DeviceInfo completo: ambos identifiers, Seismology manda.
 # Como en HA 2026.12: iterar devices da las entradas y usarlo como
 # mapping (.values()) está deprecado; si el código vuelve a eso, peta.
 class _Devices:
@@ -91,7 +91,7 @@ assert info["identifiers"] == {
     ("marketplace", "1507575764"),
 }, info
 assert info["manufacturer"] == "Eloypripan"
-assert info["model"] == "Integration"
+assert info["model"] == "Seismology"
 assert info["name"] == "IGN Terremotos"
 
 # Sin registro accesible: solo el identifier propio, sin romper.
