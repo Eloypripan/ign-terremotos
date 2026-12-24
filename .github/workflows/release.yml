@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "custom_components/ign_terremotos/manifest.json"
+      - "custom_components/terremotos_espana/manifest.json"
   workflow_dispatch:
 
 permissions:
@@ -21,13 +21,13 @@ jobs:
       - name: Leer versión del manifest
         id: version
         run: |
-          VERSION=$(python3 -c "import json; print(json.load(open('custom_components/ign_terremotos/manifest.json'))['version'])")
+          VERSION=$(python3 -c "import json; print(json.load(open('custom_components/terremotos_espana/manifest.json'))['version'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Crear zip de la integración
         run: |
-          cd custom_components/ign_terremotos
-          zip -r ../../ign_terremotos.zip . -x "__pycache__/*" "*.pyc"
+          cd custom_components/terremotos_espana
+          zip -r ../../terremotos_espana.zip . -x "__pycache__/*" "*.pyc"
 
       - name: Crear release si no existe
         env:
@@ -36,9 +36,9 @@ jobs:
           TAG="v${{ steps.version.outputs.version }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "La release $TAG ya existe, se actualiza el asset."
-            gh release upload "$TAG" ign_terremotos.zip --clobber
+            gh release upload "$TAG" terremotos_espana.zip --clobber
           else
-            gh release create "$TAG" ign_terremotos.zip \
+            gh release create "$TAG" terremotos_espana.zip \
               --title "Terremotos España ${{ steps.version.outputs.version }}" \
               --generate-notes
           fi
