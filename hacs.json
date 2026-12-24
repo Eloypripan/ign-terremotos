@@ -1,4 +1,6 @@
 {
+  "filename": "ign_terremotos.zip",
   "name": "IGN Terremotos",
-  "render_readme": true
+  "render_readme": true,
+  "zip_release": true
 }
