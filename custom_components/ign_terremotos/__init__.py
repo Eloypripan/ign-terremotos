@@ -12,9 +12,16 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY, DOMAIN
+from .controls import consume_control_update
 from .coordinator import IgnCoordinator
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SWITCH,
+]
 CARD_URL = "/ign_terremotos/ign-terremotos-map-card.js"
 
 
@@ -75,4 +82,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    # Cambio desde un control del dispositivo: las opciones se leen en
+    # cada uso, así que basta refrescar (radio nuevo incluido) sin
+    # recargar la entrada ni reiniciar HA.
+    if consume_control_update(hass, entry.entry_id):
+        coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+        if coordinator is not None:
+            await coordinator.async_request_refresh()
+        return
     await hass.config_entries.async_reload(entry.entry_id)

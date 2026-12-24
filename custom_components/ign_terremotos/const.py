@@ -26,6 +26,7 @@ CONF_SCAN_SECONDS = "scan_seconds"
 
 # Avisos (notificaciones + luces). Todo desactivado por defecto:
 # sin destinos ni luces elegidos no se avisa a nadie.
+CONF_ALERTS_ENABLED = "alerts_enabled"
 CONF_ALERT_MIN_MAGNITUDE = "alert_min_magnitude"
 CONF_NOTIFY_TARGETS = "notify_targets"
 CONF_TTS_TARGETS = "tts_targets"

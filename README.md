@@ -169,7 +169,18 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
 ## Avisos integrados: notificaciones, TTS y luces
 
 Opcional y desactivado por defecto: sin destinos ni luces elegidos no
-se avisa a nadie. Se configura en **Configurar**, junto a la zona:
+se avisa a nadie. Está en **varios sitios vinculados**: en
+**Configurar**, junto a la zona, y en los **Controles del
+dispositivo** (radio de aviso, magnitud mínima para aviso,
+repeticiones TTS, segundos de parpadeo de luces, interruptor general
+de avisos, aviso persistente y horario de silencio). Ambos leen y
+guardan las mismas opciones: cambiar un control se refleja en
+Configurar y cambiar en Configurar se refleja en los controles tras
+recargar la entrada; cambiar un control se aplica al momento, sin
+reiniciar Home Assistant. Los destinos notify/TTS y las luces
+elegidas son multiselección y siguen solo en Configurar. El
+interruptor general apagado bloquea todos los avisos (también la
+prueba); encendido sin destinos ni luces sigue sin avisar a nadie.
 
 - **Notificar a**: dispositivos o grupos `notify.*` (p. ej. un grupo
   `notify.todos` vale como un destino más). Reciben título

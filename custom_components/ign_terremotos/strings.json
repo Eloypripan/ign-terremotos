@@ -38,7 +38,8 @@
           "quiet_enabled": "Quiet hours",
           "quiet_start": "Quiet from",
           "quiet_end": "Quiet until",
-          "quiet_bypass_magnitude": "Ignore quiet hours if magnitude above"
+          "quiet_bypass_magnitude": "Ignore quiet hours if magnitude above",
+          "alerts_enabled": "Alerts enabled"
         }
       }
     }
@@ -69,6 +70,31 @@
     "button": {
       "probar_aviso": {
         "name": "Test alert"
+      }
+    },
+    "number": {
+      "radio_aviso": {
+        "name": "Alert radius"
+      },
+      "magnitud_minima_aviso": {
+        "name": "Minimum magnitude to alert"
+      },
+      "repeticiones_tts": {
+        "name": "TTS repetitions"
+      },
+      "segundos_parpadeo_luces": {
+        "name": "Light flashing seconds"
+      }
+    },
+    "switch": {
+      "avisos": {
+        "name": "Alerts"
+      },
+      "aviso_persistente": {
+        "name": "Persistent alert"
+      },
+      "horario_silencio": {
+        "name": "Quiet hours"
       }
     }
   }

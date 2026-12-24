@@ -38,7 +38,8 @@
           "quiet_enabled": "Horario de silencio",
           "quiet_start": "Silencio desde",
           "quiet_end": "Silencio hasta",
-          "quiet_bypass_magnitude": "Ignorar silencio si magnitud mayor que"
+          "quiet_bypass_magnitude": "Ignorar silencio si magnitud mayor que",
+          "alerts_enabled": "Avisos activados"
         }
       }
     }
@@ -69,6 +70,31 @@
     "button": {
       "probar_aviso": {
         "name": "Probar aviso"
+      }
+    },
+    "number": {
+      "radio_aviso": {
+        "name": "Radio de aviso"
+      },
+      "magnitud_minima_aviso": {
+        "name": "Magnitud mínima para aviso"
+      },
+      "repeticiones_tts": {
+        "name": "Repeticiones TTS"
+      },
+      "segundos_parpadeo_luces": {
+        "name": "Segundos parpadeo luces"
+      }
+    },
+    "switch": {
+      "avisos": {
+        "name": "Avisos"
+      },
+      "aviso_persistente": {
+        "name": "Aviso persistente"
+      },
+      "horario_silencio": {
+        "name": "Horario de silencio"
       }
     }
   }

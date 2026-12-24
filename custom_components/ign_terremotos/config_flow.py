@@ -9,6 +9,7 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_ALERT_MIN_MAGNITUDE,
+    CONF_ALERTS_ENABLED,
     CONF_ALERT_RADIUS_KM,
     CONF_LIGHT_SECONDS,
     CONF_LIGHTS,
@@ -141,6 +142,10 @@ def _options_schema(hass: HomeAssistant | None, defaults: dict) -> vol.Schema:
     schema.update(
         {
             # Avisos: sin destinos ni luces, desactivado.
+            vol.Required(
+                CONF_ALERTS_ENABLED,
+                default=defaults.get(CONF_ALERTS_ENABLED, True),
+            ): selector.BooleanSelector(),
             vol.Optional(
                 CONF_NOTIFY_TARGETS, default=_as_list(defaults.get(CONF_NOTIFY_TARGETS, []))
             ): _notify_selector(hass),

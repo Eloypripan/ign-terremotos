@@ -25,6 +25,7 @@ from .alert_logic import (
 from .api import Earthquake
 from .const import (
     CONF_ALERT_MIN_MAGNITUDE,
+    CONF_ALERTS_ENABLED,
     CONF_LIGHT_SECONDS,
     CONF_LIGHTS,
     CONF_NOTIFY_TARGETS,
@@ -73,8 +74,14 @@ class AlertManager:
         return list(self._opt(CONF_LIGHTS, []) or [])
 
     @property
+    def enabled(self) -> bool:
+        """Interruptor general de avisos (Controles)."""
+        return bool(self._opt(CONF_ALERTS_ENABLED, True))
+
+    @property
     def configured(self) -> bool:
-        return bool(
+        # Sin destinos ni luces sigue sin avisar, aunque esté encendido.
+        return self.enabled and bool(
             self.notify_targets
             or self.lights
             or self._opt(CONF_PERSISTENT_NOTIFICATION, False)
