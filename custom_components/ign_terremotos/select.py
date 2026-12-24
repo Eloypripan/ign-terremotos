@@ -7,10 +7,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import CONF_ALERT_RADIUS_KM, DOMAIN
 from .controls import ZONE_CONTROL, option_value, save_option, zone_options
 from .coordinator import IgnCoordinator
 from .entity import IgnEntity
+from .zone_radius import zone_radius_km
 
 
 async def async_setup_entry(
@@ -57,4 +58,13 @@ class IgnZoneSelect(IgnEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         save_option(self.hass, self.coordinator.entry, ZONE_CONTROL.key, option)
+        # Cambiar de zona no la redimensiona: se adopta su radio.
+        radius = zone_radius_km(self.hass, option)
+        if radius is not None:
+            save_option(
+                self.hass,
+                self.coordinator.entry,
+                CONF_ALERT_RADIUS_KM,
+                int(round(radius)),
+            )
         self.async_write_ha_state()

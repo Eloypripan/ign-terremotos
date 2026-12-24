@@ -95,8 +95,8 @@ instala «IGN Terremotos» y reinicia Home Assistant.
 4. Elige la zona, la magnitud mínima para pintar y el intervalo de consulta.
 
 El centro de la zona se lee en cada actualización. El radio de aviso
-se fija en **Configurar** (deslizador en km) y manda sobre el radio de
-la zona sin modificarla.
+se fija en **Configurar** o en **Controles** (deslizador en km) y
+**modifica también el radio real de la zona** elegida.
 
 Las coordenadas van en atributos `latitud`/`longitud` (no
 `latitude`/`longitude`) para que el panel Mapa no pinte estas entidades
@@ -151,12 +151,17 @@ y en la vista una `custom:map-card` (ha-map-card) con las entidades
   aviso (km, deslizador)**, la magnitud mínima para pintar, las fuentes, el
   intervalo de consulta en segundos (60 por defecto) y todo el
   sistema de avisos (notificaciones, TTS, luces, silencio).
-- El radio de aviso manda sobre el radio de la zona de HA para los
-  eventos en zona, los avisos, el atributo `zone_radius_km` y el
-  círculo azul del mapa incluido, **sin cambiar la zona de HA** (ni
-  otras automatizaciones que la usen). Por defecto sale el radio
-  actual de tu zona (80 km si la zona aún no existe); sin fijarlo, se
-  sigue usando el de la zona.
+- El radio de aviso está **vinculado con el radio real de la zona**
+  de HA: cambiarlo en Controles o Configurar cambia el radio de la
+  zona (solo el radio; centro, nombre e icono quedan intactos), y
+  cambiar el radio en Ajustes → Áreas, etiquetas y zonas → Zonas se
+  refleja en Controles y Configurar. Ojo: otras automatizaciones que
+  usen esa zona verán el radio nuevo. Cambiar de zona no la
+  redimensiona: se adopta el radio que ya tenga. Al arrancar no se
+  fuerza nada, así que una zona de 79,78 km conserva su radio exacto
+  aunque el control diga 80 km, hasta que cambies uno de los dos.
+  Por defecto sale el radio actual de tu zona (80 km si la zona aún
+  no existe).
 - El centro del círculo es el de la zona: Ajustes → Áreas, etiquetas
   y zonas → Zonas → «Zona de aviso de terremotos».
 - Si la zona configurada no existe, la integración la crea al arrancar:

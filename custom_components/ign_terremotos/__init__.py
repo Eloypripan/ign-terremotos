@@ -8,11 +8,12 @@ from homeassistant import loader
 from homeassistant.components import frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_STATE_CHANGED, Platform
+from homeassistant.core import Event, HomeAssistant, callback
 
-from .const import CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY, DOMAIN
-from .controls import consume_control_update
+from .const import CONF_ALERT_RADIUS_KM, CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY, DOMAIN
+from .controls import consume_control_update, save_option
+from .zone_radius import configured_zone, external_radius_option
 from .coordinator import IgnCoordinator
 
 PLATFORMS = [
@@ -72,7 +73,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
+    # Escucha general filtrada por la zona configurada en cada
+    # evento: así sigue valiendo si se cambia de zona en Controles
+    # sin recargar la entrada.
+    entry.async_on_unload(
+        hass.bus.async_listen(EVENT_STATE_CHANGED, _zone_changed(hass, entry))
+    )
     return True
+
+
+def _zone_changed(hass: HomeAssistant, entry: ConfigEntry):
+    @callback
+    def _handle(event: Event) -> None:
+        # Radio cambiado en Ajustes -> Zonas: se refleja en la
+        # opción (Controles y Configurar). El eco de nuestra
+        # propia escritura se ignora, sin bucles.
+        if event.data.get("entity_id") != configured_zone(entry):
+            return
+        new_state = event.data.get("new_state")
+        if new_state is None:
+            return
+        radius_km = external_radius_option(
+            hass, entry, configured_zone(entry), new_state.attributes.get("radius")
+        )
+        if radius_km is None:
+            return
+        save_option(hass, entry, CONF_ALERT_RADIUS_KM, radius_km)
+
+    return _handle
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

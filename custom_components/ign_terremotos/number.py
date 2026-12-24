@@ -11,6 +11,7 @@ from .const import CONF_ALERT_RADIUS_KM, DOMAIN
 from .controls import NUMBER_CONTROLS, NumberControl, option_value, save_option
 from .coordinator import IgnCoordinator
 from .entity import IgnEntity
+from .zone_radius import async_set_zone_radius, configured_zone
 
 
 async def async_setup_entry(
@@ -61,4 +62,12 @@ class IgnNumberControl(IgnEntity, NumberEntity):
         save_option(
             self.hass, self.coordinator.entry, self._control.key, value
         )
+        if self._control.key == CONF_ALERT_RADIUS_KM:
+            # El radio de aviso modifica también la zona real.
+            await async_set_zone_radius(
+                self.hass,
+                self.coordinator.entry,
+                configured_zone(self.coordinator.entry),
+                value,
+            )
         self.async_write_ha_state()

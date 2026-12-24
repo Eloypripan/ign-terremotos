@@ -38,6 +38,7 @@ from .const import (
     DEFAULT_ZONE_ENTITY,
     DOMAIN,
 )
+from .zone_radius import async_set_zone_radius, zone_radius_km
 
 
 def _as_list(value) -> list:
@@ -205,6 +206,7 @@ class IgnTerremotosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
         if user_input is not None:
+            await _async_apply_zone_radius(self.hass, None, user_input)
             return self.async_create_entry(
                 title="IGN Terremotos", data=user_input
             )
@@ -225,7 +227,35 @@ class IgnTerremotosOptionsFlow(config_entries.OptionsFlow):
         defaults = {**self.config_entry.data, **self.config_entry.options}
         if user_input is not None:
             # Las dos magnitudes van separadas, tal cual se enviaron.
+            await _async_apply_zone_radius(
+                self.hass, self.config_entry, user_input, defaults
+            )
             return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(
             step_id="init", data_schema=_options_schema(self.hass, defaults)
         )
+
+
+async def _async_apply_zone_radius(hass, entry, user_input, defaults=None):
+    """Radio de Configurar -> radio real de la zona elegida.
+
+    Si se cambió de zona, no se redimensiona la nueva: se adopta
+    su radio en el formulario guardado.
+    """
+    zone = user_input.get(CONF_ZONE_ENTITY, DEFAULT_ZONE_ENTITY)
+    old_zone = (defaults or {}).get(CONF_ZONE_ENTITY)
+    if old_zone and zone != old_zone:
+        radius = zone_radius_km(hass, zone)
+        if radius is not None:
+            user_input[CONF_ALERT_RADIUS_KM] = int(round(radius))
+        return
+    radius = user_input.get(CONF_ALERT_RADIUS_KM)
+    if radius is None:
+        return
+    # En el alta aún no hay entrada: objeto mínimo para la guarda
+    # anti-eco (sin entrada no hay listener que reciba el eco).
+    if entry is None:
+        import types
+
+        entry = types.SimpleNamespace(entry_id="config_flow")
+    await async_set_zone_radius(hass, entry, zone, radius)
