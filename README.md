@@ -1,8 +1,8 @@
 # Terremotos España (integración propia)
 
-[![Validate](https://github.com/Eloypripan/ign-terremotos/actions/workflows/validate.yml/badge.svg)](https://github.com/Eloypripan/ign-terremotos/actions/workflows/validate.yml)
+[![Validate](https://github.com/Eloypripan/terremotos-espana/actions/workflows/validate.yml/badge.svg)](https://github.com/Eloypripan/terremotos-espana/actions/workflows/validate.yml)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eloypripan&repository=ign-terremotos&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eloypripan&repository=terremotos-espana&category=integration)
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ign_terremotos)
 
@@ -82,7 +82,7 @@ con magnitud, lugar, coordenadas, fecha, distancia, zona, fuente
 ### Marketplace / HACS
 
 Añade este repositorio como repositorio personalizado
-(`https://github.com/Eloypripan/ign-terremotos`, categoría Integration),
+(`https://github.com/Eloypripan/terremotos-espana`, categoría Integration),
 instala «Terremotos España» y reinicia Home Assistant.
 
 ### Manual
